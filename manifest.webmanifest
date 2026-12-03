@@ -1,0 +1,16 @@
+{
+  "name": "Encomendas Rações · Monte do Pasto",
+  "short_name": "Rações",
+  "description": "Encomendas de rações da Monte do Pasto: registo, preparação, pagamento e fatura.",
+  "lang": "pt-PT",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F3F5EF",
+  "theme_color": "#247305",
+  "icons": [
+    { "src": "icon.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

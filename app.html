@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Encomendas Rações · Monte do Pasto</title>
+<meta name="theme-color" content="#247305">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rações">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root {
+  --bg: #F3F5EF; --surface: #FFFFFF; --sunk: #E9EDE3; --ink: #18200F; --muted: #56614C; --line: #D5DCCB;
+  --brand: #247305; --brand-deep: #1A5603; --brand-ink: #FFFFFF; --brand-soft: #E1EED6;
+  --grain: #A87A1E; --grain-soft: #F6EBD3;
+  --ok: #247305; --ok-soft: #E1EED6; --warn: #8A5A00; --warn-soft: #F8ECD2; --bad: #9B2016; --bad-soft: #F7DFDB;
+  --info: #1F5FA8; --info-soft: #E2ECF8;
+  --f: "Montserrat", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --r: 10px;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F130C; --surface: #171D13; --sunk: #12170F; --ink: #E8EDE1; --muted: #A2AD97; --line: #2C3524;
+  --brand: #6CC24A; --brand-deep: #1A5603; --brand-ink: #0B1A05; --brand-soft: #1C2E14;
+  --grain: #E0B457; --grain-soft: #2E2410;
+  --ok: #7BCB57; --ok-soft: #17280F; --warn: #E6B04F; --warn-soft: #2F240F; --bad: #F08A7E; --bad-soft: #361414;
+  --info: #7EB0EC; --info-soft: #142236; color-scheme: dark;
+} }
+:root[data-theme="dark"] {
+  --bg: #0F130C; --surface: #171D13; --sunk: #12170F; --ink: #E8EDE1; --muted: #A2AD97; --line: #2C3524;
+  --brand: #6CC24A; --brand-deep: #1A5603; --brand-ink: #0B1A05; --brand-soft: #1C2E14;
+  --grain: #E0B457; --grain-soft: #2E2410;
+  --ok: #7BCB57; --ok-soft: #17280F; --warn: #E6B04F; --warn-soft: #2F240F; --bad: #F08A7E; --bad-soft: #361414;
+  --info: #7EB0EC; --info-soft: #142236; color-scheme: dark;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--bg) }
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--f); -webkit-font-smoothing: antialiased }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--brand-deep) }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)) }
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: #247305; color: #fff; box-shadow: inset 0 -4px 0 #A87A1E }
+.top-row { display: flex; align-items: center; gap: 14px; padding-block: 12px 8px; flex-wrap: wrap }
+.logo { height: 34px; width: auto; display: block }
+.app-name { font-weight: 700; font-size: 17px; letter-spacing: .01em; padding-left: 14px; border-left: 1px solid rgba(255,255,255,.35) }
+.whoami { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 13px; color: rgba(255,255,255,.88) }
+.avatar { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff }
+nav.tabs { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; margin-bottom: 4px }
+nav.tabs::-webkit-scrollbar { display: none }
+nav.tabs button { border: 0; background: none; color: rgba(255,255,255,.78); font: 600 14.5px var(--f); padding: 10px 14px; border-radius: 8px 8px 0 0; cursor: pointer; white-space: nowrap; min-height: 44px }
+nav.tabs button:hover { color: #fff; background: rgba(255,255,255,.08) }
+nav.tabs button[aria-current="true"] { color: #fff; background: rgba(0,0,0,.18) }
+nav.tabs .cnt { display: inline-block; min-width: 20px; padding: 0 6px; margin-left: 6px; border-radius: 999px; background: #A87A1E; color: #fff; font-size: 12px; line-height: 20px; text-align: center }
+main { padding-block: 22px 120px }
+h1 { font-size: 24px; line-height: 1.2; margin: 0 0 4px; font-weight: 800; letter-spacing: -.01em }
+h2 { font-size: 17px; margin: 0 0 12px; font-weight: 700 }
+h3 { font-size: 15px; margin: 0 0 8px; font-weight: 700 }
+p { margin: 0 0 10px }
+.muted { color: var(--muted) }
+.small { font-size: 13px }
+.num { font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap }
+.code { font-variant-numeric: tabular-nums; font-weight: 600; letter-spacing: .01em }
+.banner { border-radius: var(--r); padding: 10px 14px; margin-bottom: 16px; font-size: 14px }
+.banner.warn { background: var(--warn-soft); color: var(--warn) }
+.banner.info { background: var(--info-soft); color: var(--info) }
+.banner.bad { background: var(--bad-soft); color: var(--bad) }
+.banner.ok { background: var(--ok-soft); color: var(--ok) }
+.pagehead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; margin-bottom: 14px }
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 0 12px }
+.step > .n { width: 30px; height: 30px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 800; font-size: 14px }
+.step.done > .n { background: var(--brand); color: var(--brand-ink) }
+.step.locked { opacity: .55 }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px }
+label.f { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 600; color: var(--muted) }
+input, select, textarea { font: 15px var(--f); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-height: 42px; width: 100% }
+textarea { min-height: 70px; resize: vertical }
+input:focus, select:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px }
+input.qty, input.price { width: 100px; text-align: right; font-variant-numeric: tabular-nums }
+input.lote { width: 120px }
+.radios { display: flex; gap: 8px; flex-wrap: wrap }
+.radios label { display: flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 14px; cursor: pointer; font-weight: 600; background: var(--surface); min-height: 44px }
+.radios label:has(input:checked) { border-color: var(--brand); background: var(--brand-soft); color: var(--brand) }
+.radios input { width: auto; min-height: 0; accent-color: var(--brand) }
+.check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer }
+.check input { width: 18px; min-height: 18px; accent-color: var(--brand) }
+button.b { font: 600 14.5px var(--f); border-radius: 8px; padding: 10px 16px; min-height: 44px; cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: var(--ink) }
+button.b:hover { background: var(--sunk) }
+button.b.pri { background: var(--brand); border-color: var(--brand); color: var(--brand-ink) }
+button.b.pri:hover { filter: brightness(1.08) }
+button.b.danger { color: var(--bad); border-color: var(--bad-soft) }
+button.b.link { border: 0; background: none; color: var(--brand); padding: 6px 8px; min-height: 36px }
+button.b:disabled { opacity: .5; cursor: not-allowed }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center }
+.actions.end { justify-content: flex-end }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px }
+.chips button { font: 600 13.5px var(--f); border: 1px solid var(--line); background: var(--surface); color: var(--muted); border-radius: 999px; padding: 6px 12px; min-height: 36px; cursor: pointer }
+.chips button[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink) }
+.badge { display: inline-block; font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; white-space: nowrap }
+.st-rascunho { background: var(--sunk); color: var(--muted) }
+.st-porpreparar { background: var(--info-soft); color: var(--info) }
+.st-pagaporpreparar { background: var(--info-soft); color: var(--info) }
+.st-porpagar { background: var(--grain-soft); color: var(--grain) }
+.st-porenviar { background: var(--warn-soft); color: var(--warn) }
+.st-porfaturar { background: var(--brand-soft); color: var(--brand) }
+.st-concluida { background: var(--brand); color: var(--brand-ink) }
+.st-cancelada { background: var(--bad-soft); color: var(--bad) }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface) }
+table { border-collapse: collapse; width: 100% }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; font-size: 14px }
+th { font-size: 12.5px; color: var(--muted); font-weight: 700; background: var(--sunk); white-space: nowrap }
+tr:last-child td { border-bottom: 0 }
+tr.click { cursor: pointer }
+tr.click:hover td { background: var(--sunk) }
+tr.off td { opacity: .5 }
+.totals { margin-left: auto; min-width: 260px; max-width: 360px; font-variant-numeric: tabular-nums }
+.totals div { display: flex; justify-content: space-between; gap: 16px; padding: 3px 0 }
+.totals .grand { border-top: 2px solid var(--ink); margin-top: 4px; padding-top: 6px; font-weight: 800; font-size: 18px }
+.search { position: relative }
+.results { position: absolute; z-index: 4; left: 0; right: 0; top: calc(100% + 4px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); box-shadow: 0 8px 24px rgba(0,0,0,.12); max-height: 320px; overflow-y: auto }
+.results button { display: flex; width: 100%; justify-content: space-between; gap: 12px; text-align: left; border: 0; border-bottom: 1px solid var(--line); background: none; color: var(--ink); font: 14px var(--f); padding: 10px 12px; cursor: pointer; min-height: 44px }
+.results button:hover, .results button:focus { background: var(--brand-soft) }
+.results .empty { padding: 12px; color: var(--muted); font-size: 14px }
+.card-cli { border-left: 4px solid var(--brand); padding: 4px 0 4px 14px }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 2px 14px; font-size: 14px }
+.kv dt { color: var(--muted) }
+.kv dd { margin: 0 }
+.hist { list-style: none; margin: 0; padding: 0; font-size: 13.5px }
+.hist li { padding: 6px 0; border-bottom: 1px dashed var(--line) }
+.hist li:last-child { border-bottom: 0 }
+.empty-state { text-align: center; padding: 40px 20px; color: var(--muted) }
+.empty-state h2 { color: var(--ink) }
+.tag { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 1px 7px; border-radius: 6px; background: var(--warn-soft); color: var(--warn); margin-left: 6px }
+.listrow-sub { font-size: 12.5px; color: var(--muted) }
+#sv-user { width: auto; min-height: 30px; padding: 0 12px; border-radius: 999px; border: 0; background: rgba(255,255,255,.18); color: #fff; font: 700 12px var(--f); cursor: pointer }
+.top-row:has(#sv-user) .avatar { display: none }
+#toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(20px + env(safe-area-inset-bottom, 0px)); background: var(--ink); color: var(--bg); padding: 12px 18px; border-radius: 10px; font-size: 14px; max-width: min(92vw, 560px); z-index: 20; display: none; box-shadow: 0 8px 24px rgba(0,0,0,.2) }
+#toast.on { display: block }
+#print { display: none }
+.sticky-actions { position: sticky; bottom: env(safe-area-inset-bottom, 0px); background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(6px); padding: 12px 0; border-top: 1px solid var(--line); margin-top: 6px; z-index: 3 }
+@media (max-width: 640px) {
+  .app-name { display: none }
+  h1 { font-size: 21px }
+  .panel { padding: 14px }
+  .step { grid-template-columns: 1fr } .step > .n { margin-bottom: 8px }
+  .hide-sm { display: none }
+}
+@media print {
+  body > *:not(#print) { display: none !important }
+  body::before { display: none }
+  #print { display: block; color: #000; font: 12pt/1.4 var(--f) }
+  #print table { width: 100% } #print th, #print td { border: 1px solid #999; padding: 6px; color: #000; background: none }
+}
+@media (prefers-reduced-motion: no-preference) { .results { animation: drop .12s ease-out } @keyframes drop { from { opacity: 0; transform: translateY(-4px) } } }
+</style>
+<script src="config.js"></script>
+<script src="vendor/msal-browser.min.js"></script>
+<script src="platform.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-row">
+      <img class="logo" alt="Monte do Pasto" src="data:image/png;base64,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">
+      <span class="app-name">Encomendas de rações</span>
+      <span class="whoami" id="whoami"></span>
+      <span id="themebtn" hidden></span>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="Separadores"></nav>
+  </div>
+</header>
+<main class="wrap" id="app"><p class="muted">A abrir…</p></main>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="print"></div>
+<script>
+'use strict';
+/* Fora do claude.ai (racoes.montedopasto.pt) a entrada Microsoft vem do platform.js partilhado com a app da True Born:
+   aqui só se acertam os textos do ecrã de entrada para as rações. */
+(function () {
+  const TROCAS = [['pasta SalesVision', 'pasta Racoes'], ['Monte do Pasto · Frio', 'Monte do Pasto · Rações']];
+  const fix = (g) => {
+    const w = document.createTreeWalker(g, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) {
+      let t = n.nodeValue; for (const [a, b] of TROCAS) t = t.split(a).join(b);
+      if (t.trim() === 'Encomendas' && n.parentNode && n.parentNode.tagName === 'B') t = 'Encomendas de rações';
+      if (t !== n.nodeValue) n.nodeValue = t;
+    }
+  };
+  try { new MutationObserver(() => { const g = document.getElementById('sv-gate'); if (g) fix(g); }).observe(document.documentElement, { childList: true, subtree: true }); } catch (e) {}
+})();
+/* ============================================================== utilidades */
+const $ = (s, r) => (r || document).querySelector(s);
+const h = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clone = (x) => JSON.parse(JSON.stringify(x));
+const r2 = (x) => Math.round((Number(x) + Number.EPSILON) * 100) / 100;
+const uid = (p) => (p || '') + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const norm = (s) => String(s == null ? '' : s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const nowISO = () => new Date().toISOString();
+const pad = (n) => String(n).padStart(2, '0');
+function todayISO() { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+function fmtDate(s) { if (!s) return ''; const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? m[3] + '/' + m[2] + '/' + m[1] : String(s); }
+function fmtDT(s) { if (!s) return ''; const d = new Date(s); if (isNaN(d)) return ''; return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+const EUR = new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'EUR' });
+const NUM = new Intl.NumberFormat('pt-PT', { maximumFractionDigits: 3 });
+const eur = (x) => EUR.format(Number(x) || 0);
+const nf = (x) => NUM.format(Number(x) || 0);
+function num(v) {
+  if (typeof v === 'number') return v;
+  let s = String(v == null ? '' : v).trim().replace(/\s|€|%/g, '');
+  if (s === '') return NaN;
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  const n = Number(s); return isFinite(n) ? n : NaN;
+}
+const numStr = (x) => (x === '' || x == null || !isFinite(Number(x))) ? '' : String(x).replace('.', ',');
+let toastT = null;
+function toast(msg, ms) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms || 4200); }
+const emails = (v) => String(v || '').split(/[;,\s]+/).map((x) => x.trim().toLowerCase()).filter((x) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x));
+
+/* ============================================================== estado */
+const DEFAULT_CFG = {
+  prefixo: 'MPR',
+  emailFinanceiro: 'financeiro@montedopasto.pt',
+  ccFinanceiro: '',
+  envioFinanceiro: 'pagamento',
+  meiosPagamento: ['Numerário', 'Multibanco', 'MB WAY', 'Transferência bancária'],
+  armazem: '',
+  loteObrigatorio: true,
+  funcoes: { registar: [], preparar: [], pagamento: [], gerir: [] }
+};
+const ROLES = {
+  registar: 'Registar encomendas',
+  preparar: 'Marcar como preparada',
+  pagamento: 'Registar pagamento e fatura',
+  gerir: 'Gerir produtos e clientes'
+};
+const S = {
+  mode: 'loading', caps: {}, me: { id: null, email: null, name: '' }, isAdmin: false, canWrite: true,
+  cfg: clone(DEFAULT_CFG), produtos: [], clientes: [], orders: [], names: {}, loaded: { cfg: false, prod: false, cli: false, ord: false },
+  ui: { tab: 'lista', filtro: 'curso', q: '', openId: null, edit: null, editing: false, dirty: false, busy: false, prodQ: '', cliQ: '', prepForm: null, payForm: null, imp: null, prodEdit: null, cliEdit: null, cliSearch: '', prodSearch: '', cfgForm: null }
+};
+
+/* ============================================================== armazenamento */
+function DbStore(db) {
+  const queues = {};
+  const serial = (k, fn) => (queues[k] = (queues[k] || Promise.resolve()).catch(() => {}).then(fn));
+  const err = (e) => toast('Ligação à base de dados interrompida' + (e && e.code === 'revoked' ? ': acesso retirado.' : '. Recarregue a página.'));
+  return {
+    onConfig(f) { db.doc('config/geral').onSnapshot((s) => f(s.exists ? s.data() : null), (e) => { f(null); }); },
+    saveConfig(c) { return serial('cfg', () => db.doc('config/geral').set(clone(c))); },
+    onProdutos(f) { db.doc('catalogo/produtos').onSnapshot((s) => f(s.exists ? (s.data().items || []) : []), err); },
+    saveProdutos(items) { return serial('prod', () => db.doc('catalogo/produtos').set({ items: clone(items), atualizadoEm: nowISO(), por: S.me.id || '' })); },
+    onClientes(f) { db.doc('catalogo/clientes').onSnapshot((s) => f(s.exists ? (s.data().items || []) : []), err); },
+    saveCliente(c) { return this.saveClientes([c]); },
+    saveClientes(list) {
+      return serial('cli', async () => {
+        const s = await db.doc('catalogo/clientes').get(); const items = s.exists ? (s.data().items || []) : [];
+        for (const c of list) { const i = items.findIndex((x) => x.id === c.id); if (i >= 0) items[i] = clone(c); else items.push(clone(c)); }
+        await db.doc('catalogo/clientes').set({ items, atualizadoEm: nowISO(), por: S.me.id || '' });
+      });
+    },
+    onOrders(f) { db.collection('encomendas').onSnapshot((s) => f(s.docs.map((d) => d.data())), err); },
+    saveOrder(o) { const b = clone(o); return serial('o/' + o.id, () => db.collection('encomendas').doc(o.id).set(b)); },
+    async getOrder(id) { const s = await db.doc('encomendas/' + id).get(); return s.exists ? s.data() : null; },
+    deleteOrder(id) { return serial('o/' + id, () => db.collection('encomendas').doc(id).delete()); },
+    claim(key, ttl) { return db.doc('locks/' + key).acquire({ holder: S.holder, ttlMs: ttl || 60000 }); },
+    async nextRef(prefix) {
+      const lk = db.doc('locks/contador'); let got = false;
+      for (let i = 0; i < 25 && !got; i++) { try { got = (await lk.acquire({ holder: S.holder, ttlMs: 8000 })).acquired; } catch (e) {} if (!got) await new Promise((r) => setTimeout(r, 300)); }
+      if (!got) throw new Error('Outra pessoa está a gravar uma encomenda. Tente de novo dentro de segundos.');
+      try {
+        const d = new Date(); const dia = String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate());
+        const s = await db.doc('meta/contador').get(); const c = s.exists ? s.data() : {};
+        const n = c.dia === dia ? (Number(c.n) || 0) + 1 : 1;
+        await db.doc('meta/contador').set({ dia, n });
+        return prefix + '-' + dia + '-' + pad(n);
+      } finally { try { await lk.acquire({ holder: S.holder, ttlMs: 1 }); } catch (e) {} }
+    }
+  };
+}
+function MemStore() {
+  const m = { cfg: null, prod: [], cli: [], ord: [], n: 0, cb: {} };
+  const fire = (k, v) => (m.cb[k] || []).forEach((f) => setTimeout(() => f(clone(v)), 0));
+  const on = (k, f, v) => { (m.cb[k] = m.cb[k] || []).push(f); setTimeout(() => f(clone(v())), 0); };
+  return {
+    onConfig(f) { on('cfg', f, () => m.cfg); }, saveConfig(c) { m.cfg = clone(c); fire('cfg', m.cfg); return Promise.resolve(); },
+    onProdutos(f) { on('prod', f, () => m.prod); }, saveProdutos(items) { m.prod = clone(items); fire('prod', m.prod); return Promise.resolve(); },
+    onClientes(f) { on('cli', f, () => m.cli); }, saveCliente(c) { m.cli = m.cli.filter((x) => x.id !== c.id).concat([clone(c)]); fire('cli', m.cli); return Promise.resolve(); },
+    saveClientes(list) { for (const c of list) m.cli = m.cli.filter((x) => x.id !== c.id).concat([clone(c)]); fire('cli', m.cli); return Promise.resolve(); },
+    onOrders(f) { on('ord', f, () => m.ord); }, saveOrder(o) { m.ord = m.ord.filter((x) => x.id !== o.id).concat([clone(o)]); fire('ord', m.ord); return Promise.resolve(); },
+    async getOrder(id) { const o = m.ord.find((x) => x.id === id); return o ? clone(o) : null; },
+    deleteOrder(id) { m.ord = m.ord.filter((x) => x.id !== id); fire('ord', m.ord); return Promise.resolve(); },
+    claim() { return Promise.resolve({ acquired: true }); },
+    async nextRef(prefix) { const d = new Date(); m.n++; return prefix + '-' + String(d.getFullYear()).slice(2) + pad(d.getMonth() + 1) + pad(d.getDate()) + '-' + pad(m.n); }
+  };
+}
+let store = null;
+
+/* ============================================================== permissões e nomes */
+function pode(role) {
+  if (S.mode === 'mem' || S.isAdmin) return true;
+  if (!S.canWrite) return false;
+  const l = ((S.cfg.funcoes || {})[role]) || [];
+  if (!l.length) return true;
+  return !!S.me.email && l.map((x) => String(x).toLowerCase()).includes(S.me.email.toLowerCase());
+}
+const funcoesPorConfigurar = () => Object.keys(ROLES).every((k) => !(((S.cfg.funcoes || {})[k]) || []).length);
+let namesPending = new Set(), namesT = null;
+function nome(id) {
+  if (!id) return '—';
+  if (S.names[id]) return S.names[id];
+  if (id === S.me.id && S.me.name) return S.me.name;
+  if (S.caps.user && !namesPending.has(id)) { namesPending.add(id); clearTimeout(namesT); namesT = setTimeout(loadNames, 50); }
+  return 'Utilizador';
+}
+async function loadNames() {
+  const ids = [...namesPending].filter((i) => !S.names[i]); if (!ids.length) return;
+  try { const ps = await S.caps.user.profiles(ids); let any = false; for (const i of ids) { const p = ps && ps[i]; if (p && p.name) { S.names[i] = p.name; any = true; } } if (any) render(); } catch (e) {}
+}
+function addHist(o, acao, det) { (o.historico = o.historico || []).push({ em: nowISO(), por: S.me.id || '', acao, det: det || '' }); }
+
+/* ============================================================== encomendas: regras */
+const FASES = {
+  rascunho: 'Rascunho', porpreparar: 'Por preparar', pagaporpreparar: 'Paga, por preparar', porpagar: 'Preparada, por pagar',
+  porenviar: 'Por enviar ao Financeiro', porfaturar: 'Por faturar', concluida: 'Concluída', cancelada: 'Cancelada'
+};
+function fase(o) {
+  if (o.estado === 'cancelada') return 'cancelada';
+  if (o.estado === 'rascunho') return 'rascunho';
+  if (o.fatura) return 'concluida';
+  if (o.financeiro) return 'porfaturar';
+  if (o.prep && o.pagamento) return 'porenviar';
+  if (o.prep) return 'porpagar';
+  if (o.pagamento) return 'pagaporpreparar';
+  return 'porpreparar';
+}
+const FILTROS = [
+  ['curso', 'Em curso', (o) => !['concluida', 'cancelada', 'rascunho'].includes(fase(o))],
+  ['rascunho', 'Rascunhos', (o) => fase(o) === 'rascunho'],
+  ['preparar', 'Por preparar', (o) => ['porpreparar', 'pagaporpreparar'].includes(fase(o))],
+  ['pagar', 'Por pagar', (o) => fase(o) === 'porpagar' || (fase(o) === 'porfaturar' && !o.pagamento)],
+  ['faturar', 'Por faturar', (o) => ['porenviar', 'porfaturar'].includes(fase(o))],
+  ['concluida', 'Concluídas', (o) => fase(o) === 'concluida'],
+  ['cancelada', 'Canceladas', (o) => fase(o) === 'cancelada'],
+  ['todas', 'Todas', () => true]
+];
+function novaEncomenda() {
+  return { id: uid('e_'), ref: '', estado: 'rascunho', criadaEm: nowISO(), criadaPor: S.me.id || '', cliente: null,
+    entrega: { modo: 'levantamento', data: todayISO(), morada: '', horario: '' }, obs: '', linhas: [], historico: [], _novo: true };
+}
+const qtdFinal = (l, o) => (o && o.prep && l.qtdPrep != null && isFinite(Number(l.qtdPrep))) ? Number(l.qtdPrep) : Number(l.qtd) || 0;
+function totais(o) {
+  const porTaxa = {}; let base = 0;
+  for (const l of o.linhas || []) {
+    const b = r2(qtdFinal(l, o) * (Number(l.preco) || 0)); base += b;
+    const t = Number(l.iva); const k = isFinite(t) ? String(t) : '?';
+    porTaxa[k] = (porTaxa[k] || 0) + b;
+  }
+  base = r2(base); let iva = 0; const linhasIva = [];
+  for (const k of Object.keys(porTaxa).sort((a, b) => Number(a) - Number(b))) { const v = k === '?' ? 0 : r2(porTaxa[k] * Number(k) / 100); iva += v; linhasIva.push({ taxa: k, base: r2(porTaxa[k]), iva: v }); }
+  iva = r2(iva);
+  return { base, iva, total: r2(base + iva), linhasIva };
+}
+const EMB = ['Sacos', 'Granel', 'Big bag'];
+const descE = (l) => (l.descricao || '') + (l.emb ? ' · ' + l.emb : '');
+function validar(o) {
+  const e = [];
+  if (!o.cliente || !String(o.cliente.nome || '').trim()) e.push('Escolha o cliente.');
+  if (o.entrega.modo === 'entrega' && !String(o.entrega.morada || '').trim()) e.push('Indique a morada de entrega.');
+  if (!o.linhas.length) e.push('Acrescente pelo menos um produto.');
+  o.linhas.forEach((l) => {
+    if (!(Number(l.qtd) > 0)) e.push('Quantidade em falta: ' + l.codigo + '.');
+    if (!l.emb) e.push('Escolha o embalamento de ' + l.codigo + ' (sacos, granel ou big bag).');
+  });
+  const vist = new Set(); o.linhas.forEach((l) => { const k = l.codigo + '|' + (l.emb || ''); if (l.emb && vist.has(k)) e.push(l.codigo + ' em ' + l.emb + ' aparece duas vezes: junte as quantidades.'); vist.add(k); });
+  return e;
+}
+const loteObrig = () => S.cfg.loteObrigatorio !== false;
+function precosDaLista(o) {
+  for (const l of o.linhas || []) {
+    const p = S.produtos.find((x) => x.codigo === l.codigo); if (!p) continue;
+    if ((l.preco == null || l.preco === '') && p.preco != null) { l.preco = p.preco; l.precoLista = p.preco; }
+    if ((l.iva == null || l.iva === '') && p.iva != null) l.iva = p.iva;
+  }
+}
+function faltaPreco(o) {
+  return (o.linhas || []).filter((l) => !isFinite(Number(l.preco)) || l.preco === '' || l.preco == null || !isFinite(Number(l.iva)) || l.iva === '' || l.iva == null).map((l) => l.codigo);
+}
+async function persistOrder(o) {
+  if (!o.ref) o.ref = await store.nextRef(S.cfg.prefixo || 'MPR');
+  o.atualizadaEm = nowISO(); o.atualizadaPor = S.me.id || '';
+  const b = clone(o); delete b._novo;
+  await store.saveOrder(b); delete o._novo;
+}
+const getOrder = (id) => S.orders.find((x) => x.id === id);
+
+/* ============================================================== email ao Financeiro */
+function emailFinanceiro(o, motivo) {
+  const t = totais(o); const c = o.cliente || {}; const pg = o.pagamento;
+  const sub = (motivo === 'pagamento' ? 'Pagamento recebido: ' : 'Faturar rações: ') + o.ref + ' - ' + (c.nome || '') + (pg ? ' (pago)' : ' (por pagar)');
+  const rows = o.linhas.map((l) => {
+    const q = qtdFinal(l, o); const dif = o.prep && Number(l.qtdPrep) !== Number(l.qtd);
+    const alt = l.precoLista != null && Number(l.preco) !== Number(l.precoLista);
+    return '<tr><td>' + h(l.codigo) + '</td><td>' + h(descE(l)) + (l.lote ? '<br>Lote ' + h(l.lote) : '') + '</td><td align="right">' + h(nf(q)) + (dif ? ' (pedido ' + h(nf(l.qtd)) + ')' : '') + '</td><td>' + h(l.unidade || 'kg') + '</td><td align="right">' + h(eur(l.preco)) + (alt ? ' (lista ' + h(eur(l.precoLista)) + ')' : '') + '</td><td align="right">' + h(numStr(l.iva)) + '%</td><td align="right">' + h(eur(r2(q * l.preco))) + '</td></tr>';
+  }).join('');
+  const ivaRows = t.linhasIva.map((x) => '<tr><td colspan="6" align="right">IVA ' + h(numStr(x.taxa)) + '% sobre ' + h(eur(x.base)) + '</td><td align="right">' + h(eur(x.iva)) + '</td></tr>').join('');
+  const notas = [];
+  if (o.linhas.some((l) => o.prep && Number(l.qtdPrep) !== Number(l.qtd))) notas.push('A quantidade preparada é diferente da encomendada em pelo menos um produto. Fatura-se a quantidade preparada.');
+  if (o.linhas.some((l) => l.precoLista != null && Number(l.preco) !== Number(l.precoLista))) notas.push('Há preços alterados na encomenda em relação à lista.');
+  if (pg && r2(pg.valor) !== t.total) notas.push('O valor recebido (' + eur(pg.valor) + ') é diferente do total (' + eur(t.total) + ').');
+  if (!c.nif) notas.push('Cliente sem NIF: fatura a consumidor final.');
+  const ent = o.entrega || {};
+  const html = '<p>Olá,</p><p>' + (pg ? 'Peço a emissão da <b>fatura-recibo</b>' : 'Peço a emissão da <b>fatura</b>') + ' da encomenda de rações <b>' + h(o.ref) + '</b>.</p>' +
+    '<p><b>Cliente:</b> ' + h(c.nome || '') + (c.numero ? ' (n.º ' + h(c.numero) + ')' : '') + '<br><b>NIF:</b> ' + h(c.nif || 'sem NIF (consumidor final)') +
+    '<br><b>Morada:</b> ' + h([c.morada, [c.cp, c.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ') || '—') +
+    (c.email ? '<br><b>Email:</b> ' + h(c.email) : '') + (c.telefone ? '<br><b>Telefone:</b> ' + h(c.telefone) : '') + '</p>' +
+    '<p><b>' + (ent.modo === 'entrega' ? 'Entrega' : 'Levantamento no armazém') + ':</b> ' + h(fmtDate(ent.data)) + (ent.modo === 'entrega' ? ' · ' + h(ent.morada || '') : '') + '</p>' +
+    '<table border="1" cellpadding="4" cellspacing="0"><thead><tr><th>Código</th><th>Produto</th><th>Quantidade</th><th>Unidade</th><th>Preço unit. s/IVA</th><th>IVA</th><th>Total s/IVA</th></tr></thead><tbody>' + rows +
+    '<tr><td colspan="6" align="right"><b>Total sem IVA</b></td><td align="right"><b>' + h(eur(t.base)) + '</b></td></tr>' + ivaRows +
+    '<tr><td colspan="6" align="right"><b>Total com IVA</b></td><td align="right"><b>' + h(eur(t.total)) + '</b></td></tr></tbody></table>' +
+    '<p><b>Pagamento:</b> ' + (pg ? h(pg.meio) + ', ' + h(eur(pg.valor)) + ', recebido a ' + h(fmtDT(pg.em)) + ' por ' + h(nome(pg.por)) + (pg.ref ? ' (ref. ' + h(pg.ref) + ')' : '') : 'ainda não registado') + '</p>' +
+    (o.prep ? '<p><b>Preparada</b> a ' + h(fmtDT(o.prep.em)) + ' por ' + h(nome(o.prep.por)) + (o.prep.nota ? ' · ' + h(o.prep.nota) : '') + '</p>' : '') +
+    (o.obs ? '<p><b>Observações:</b> ' + h(o.obs) + '</p>' : '') +
+    (notas.length ? '<p><b>Atenção:</b></p><ul>' + notas.map((n) => '<li>' + h(n) + '</li>').join('') + '</ul>' : '') +
+    '<p>Obrigado,<br>' + h(S.me.name || '') + '</p>';
+  const text = 'Faturar a encomenda de rações ' + o.ref + '\n\nCliente: ' + (c.nome || '') + '\nNIF: ' + (c.nif || 'sem NIF (consumidor final)') +
+    '\nMorada: ' + [c.morada, [c.cp, c.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ') + '\n\n' +
+    o.linhas.map((l) => l.codigo + ' | ' + descE(l) + ' | ' + nf(qtdFinal(l, o)) + ' ' + (l.unidade || 'kg') + ' x ' + eur(l.preco) + ' | IVA ' + numStr(l.iva) + '% | ' + eur(r2(qtdFinal(l, o) * l.preco))).join('\n') +
+    '\n\nTotal sem IVA: ' + eur(t.base) + '\nIVA: ' + eur(t.iva) + '\nTotal com IVA: ' + eur(t.total) +
+    '\n\nPagamento: ' + (pg ? pg.meio + ', ' + eur(pg.valor) + ', ' + fmtDT(pg.em) + (pg.ref ? ' (ref. ' + pg.ref + ')' : '') : 'ainda não registado') +
+    (notas.length ? '\n\nAtenção:\n- ' + notas.join('\n- ') : '') + (o.obs ? '\n\nObservações: ' + o.obs : '');
+  return { subject: sub, html, text };
+}
+async function enviarFinanceiro(o, opts) {
+  opts = opts || {};
+  precosDaLista(o); { const fp = faltaPreco(o); if (fp.length) { toast('Falta o preço ou a taxa de IVA de ' + fp.join(', ') + '. Corrija no separador Produtos.', 7000); return false; } }
+  const to = emails(S.cfg.emailFinanceiro); const cc = emails(S.cfg.ccFinanceiro);
+  if (!to.length) { toast('Falta o email do Financeiro em Definições.'); return false; }
+  if (!S.caps.mcp) { if (!opts.auto) toast('O envio de email não está disponível nesta vista. Use “Copiar email”.'); return false; }
+  if (opts.auto) {
+    try { const c = await store.claim('fin_' + o.id + (opts.motivo || ''), 90000); if (!c.acquired) return null; } catch (e) { return null; }
+    try { const f = await store.getOrder(o.id); if (f && f.financeiro && opts.motivo !== 'pagamento') { o.financeiro = f.financeiro; return null; } } catch (e) {}
+  }
+  const em = emailFinanceiro(o, opts.motivo);
+  const meu = (S.me.email || '').toLowerCase();
+  const ccAll = [...new Set(cc.concat(meu ? [meu] : []))].filter((x) => !to.includes(x));
+  try {
+    await S.caps.mcp.callTool('Microsoft 365', 'outlook_send_mail', { to, cc: ccAll, subject: em.subject, body: em.html, bodyType: 'html' });
+  } catch (e) {
+    const code = e && e.code;
+    const msg = code === 'server_not_connected' || code === 'needs_reauth' ? 'ligue o Microsoft 365 nos Conectores do Claude' : code === 'not_granted' ? 'a permissão para enviar email foi recusada' : ((e && e.message) || 'erro desconhecido');
+    o.financeiroErro = { em: nowISO(), msg }; await persistOrder(o).catch(() => {});
+    toast('O email ao Financeiro não seguiu: ' + msg + '.', 7000); return false;
+  }
+  const t = totais(o);
+  if (opts.motivo === 'pagamento') { o.financeiro.pagamentoAvisado = nowISO(); addHist(o, 'Pagamento comunicado ao Financeiro', to.join(', ')); }
+  else { const reenvio = !!o.financeiro; o.financeiro = { em: nowISO(), por: S.me.id || '', para: to, total: t.total, comPagamento: !!o.pagamento }; addHist(o, reenvio ? 'Reenviado ao Financeiro' : 'Enviado ao Financeiro' + (opts.auto ? ' (automático)' : ''), to.join(', ') + ' · ' + eur(t.total)); }
+  delete o.financeiroErro;
+  await persistOrder(o);
+  return true;
+}
+async function talvezEnviarFinanceiro(o, origem) {
+  const regra = S.cfg.envioFinanceiro || 'pagamento';
+  if (o.estado !== 'confirmada') return;
+  if (o.financeiro) {
+    if (origem === 'pagamento' && !o.financeiro.comPagamento && !o.financeiro.pagamentoAvisado && regra !== 'manual') {
+      const r = await enviarFinanceiro(o, { auto: true, motivo: 'pagamento' }); if (r) toast('Pagamento registado e comunicado ao Financeiro.');
+    }
+    return;
+  }
+  const pronto = regra === 'pagamento' ? (o.prep && o.pagamento) : regra === 'preparada' ? !!o.prep : false;
+  if (!pronto) return;
+  if (!S.caps.mcp) { toast('Pronta para faturar. O envio automático de email não está disponível aqui: use “Copiar email” na encomenda.', 7000); return; }
+  const r = await enviarFinanceiro(o, { auto: true });
+  if (r) toast('Dados enviados ao Financeiro (' + emails(S.cfg.emailFinanceiro).join(', ') + ').');
+}
+
+/* ============================================================== render principal */
+function render() {
+  renderHeader();
+  const app = $('#app');
+  if (S.mode === 'loading') { app.innerHTML = '<p class="muted">A abrir…</p>'; return; }
+  const ae = document.activeElement; const keepId = ae && ae.id; const selS = ae && ae.selectionStart, selE = ae && ae.selectionEnd;
+  let html = '';
+  if (S.mode === 'mem') html += '<div class="banner warn">Pré-visualização: nada do que fizer aqui fica guardado. Abra a app publicada para trabalhar com os dados partilhados.</div>';
+  else if (!S.canWrite) html += '<div class="banner info">Tem acesso só de leitura. Para registar encomendas, peça para ser adicionado como Contribuidor.</div>';
+  const t = S.ui.tab;
+  if (S.ui.openId || (t === 'nova' && S.ui.edit)) html += viewOrder();
+  else if (t === 'lista') html += viewLista();
+  else if (t === 'nova') html += viewOrder();
+  else if (t === 'produtos') html += viewProdutos();
+  else if (t === 'clientes') html += viewClientes();
+  else if (t === 'definicoes') html += viewDefinicoes();
+  app.innerHTML = html;
+  if (keepId) { const el = document.getElementById(keepId); if (el) { el.focus(); try { if (selS != null) el.setSelectionRange(selS, selE); } catch (e) {} } }
+}
+function renderHeader() {
+  const n = S.orders.filter(FILTROS[0][2]).length;
+  const tabs = [['lista', 'Encomendas', n], ['nova', 'Nova encomenda'], ['produtos', 'Produtos'], ['clientes', 'Clientes'], ['definicoes', 'Definições']];
+  const cur = S.ui.openId ? 'lista' : S.ui.tab;
+  $('#tabs').innerHTML = tabs.map(([k, l, c]) => '<button data-a="tab" data-v="' + k + '" aria-current="' + (cur === k) + '">' + h(l) + (c ? '<span class="cnt">' + c + '</span>' : '') + '</button>').join('');
+  const nm = S.me.name || S.me.email || '';
+  const ini = nm.split(/[\s.@]+/).filter(Boolean).slice(0, 2).map((x) => x[0].toUpperCase()).join('');
+  $('#whoami').innerHTML = nm ? '<span class="hide-sm">' + h(nm) + '</span><span class="avatar" aria-hidden="true">' + h(ini) + '</span>' : '';
+}
+
+/* ---------------------------------------------------------------- lista */
+function viewLista() {
+  const f = FILTROS.find((x) => x[0] === S.ui.filtro) || FILTROS[0];
+  const q = norm(S.ui.q);
+  let l = S.orders.filter(f[2]);
+  if (q) l = l.filter((o) => norm([o.ref, o.cliente && o.cliente.nome, o.cliente && o.cliente.nif, o.fatura && o.fatura.numero].join(' ')).includes(q));
+  l.sort((a, b) => String(b.criadaEm).localeCompare(String(a.criadaEm)));
+  let html = '<div class="pagehead"><div><h1>Encomendas</h1><p class="muted small">Do registo ao pagamento e à fatura.</p></div><div class="actions">' +
+    '<button class="b" data-a="exportar">Exportar Excel</button>' + (pode('registar') ? '<button class="b pri" data-a="tab" data-v="nova">Nova encomenda</button>' : '') + '</div></div>';
+  if (!S.produtos.length && S.loaded.prod) html += '<div class="banner info">Ainda não há produtos. Carregue a lista no separador <b>Produtos</b> antes da primeira encomenda.</div>';
+  html += '<div class="chips" role="group" aria-label="Filtro">' + FILTROS.map(([k, lab, fn]) => { const c = S.orders.filter(fn).length; return '<button data-a="filtro" data-v="' + k + '" aria-pressed="' + (S.ui.filtro === k) + '">' + h(lab) + (k !== 'todas' && c ? ' (' + c + ')' : '') + '</button>'; }).join('') + '</div>';
+  html += '<div style="max-width:420px;margin-bottom:12px"><input id="lista-q" type="search" placeholder="Procurar por referência, cliente, NIF ou fatura" value="' + h(S.ui.q) + '" data-in="listaq"></div>';
+  if (!l.length) return html + '<div class="panel empty-state"><h2>Sem encomendas aqui</h2><p>' + (S.orders.length ? 'Experimente outro filtro.' : 'A primeira encomenda aparece aqui depois de gravada.') + '</p></div>';
+  html += '<div class="tbl-wrap"><table><thead><tr><th>Encomenda</th><th>Cliente</th><th class="hide-sm">Levantamento / entrega</th><th class="num">Total c/IVA</th><th>Estado</th></tr></thead><tbody>';
+  for (const o of l.slice(0, 300)) {
+    const fz = fase(o); const t = totais(o); const e = o.entrega || {};
+    html += '<tr class="click" data-a="abrir" data-id="' + h(o.id) + '" tabindex="0"><td><span class="code">' + h(o.ref || 'sem n.º') + '</span><div class="listrow-sub">' + h(fmtDate(o.criadaEm)) + '</div></td>' +
+      '<td>' + h(o.cliente ? o.cliente.nome : '—') + (o.cliente && o.cliente.nif ? '<div class="listrow-sub">NIF ' + h(o.cliente.nif) + '</div>' : '') + '</td>' +
+      '<td class="hide-sm">' + (e.modo === 'entrega' ? 'Entrega' : 'Levanta') + ' ' + h(fmtDate(e.data)) + '</td>' +
+      '<td class="num">' + h(eur(t.total)) + '</td><td><span class="badge st-' + fz + '">' + h(FASES[fz]) + '</span>' + (o.fatura ? '<div class="listrow-sub">' + h(o.fatura.numero) + '</div>' : '') + (o.financeiroErro && !o.financeiro ? '<div class="listrow-sub" style="color:var(--bad)">Email ao Financeiro falhou</div>' : '') + '</td></tr>';
+  }
+  return html + '</tbody></table></div>' + (l.length > 300 ? '<p class="muted small">A mostrar as 300 mais recentes. Use a pesquisa.</p>' : '');
+}
+
+/* ---------------------------------------------------------------- encomenda */
+function viewOrder() {
+  let o;
+  if (S.ui.openId) { const saved = getOrder(S.ui.openId); if (!saved) return '<div class="panel empty-state"><h2>Encomenda não encontrada</h2><p>Pode ter sido apagada.</p><button class="b" data-a="voltar">Voltar à lista</button></div>'; o = S.ui.editing && S.ui.edit ? S.ui.edit : saved; }
+  else { if (!pode('registar')) return '<div class="panel empty-state"><h2>Sem permissão para registar encomendas</h2><p>Peça acesso a quem gere a app (Definições → Funções).</p></div>'; if (!S.ui.edit) { S.ui.edit = novaEncomenda(); S.ui.editing = true; } o = S.ui.edit; }
+  const fz = fase(o); const editavel = S.ui.editing && ['rascunho', 'confirmada'].includes(o.estado) && !o.prep && !o.pagamento && !o.financeiro;
+  let html = '<div class="pagehead"><div>' + (S.ui.openId ? '<button class="b link" data-a="voltar" style="padding-left:0">‹ Encomendas</button>' : '') +
+    '<h1>' + (o.ref ? h(o.ref) : 'Nova encomenda') + '</h1><p class="small muted">' + (o.ref ? 'Criada a ' + h(fmtDT(o.criadaEm)) + ' por ' + h(nome(o.criadaPor)) : 'Fica gravada quando carregar em Guardar rascunho ou Confirmar.') + '</p></div>' +
+    '<div class="actions"><span class="badge st-' + fz + '">' + h(FASES[fz]) + '</span>' + (o.fatura ? '<span class="badge st-concluida">' + h(o.fatura.numero) + '</span>' : '') + '</div></div>';
+  if (o.financeiroErro && !o.financeiro) html += '<div class="banner bad">O email ao Financeiro não seguiu a ' + h(fmtDT(o.financeiroErro.em)) + ': ' + h(o.financeiroErro.msg) + '. Use “Enviar ao Financeiro” no passo 5.</div>';
+
+  // 1. Cliente
+  html += '<section class="panel step' + (o.cliente ? ' done' : '') + '"><span class="n">1</span><div><h2>Cliente</h2>' + viewCliente(o, editavel) + '</div></section>';
+  // 2. Levantamento ou entrega
+  const e = o.entrega;
+  html += '<section class="panel step done"><span class="n">2</span><div><h2>Levantamento ou entrega</h2>';
+  if (editavel) {
+    html += '<div class="radios" style="margin-bottom:12px"><label><input type="radio" name="modo" value="levantamento" data-f="ent.modo"' + (e.modo !== 'entrega' ? ' checked' : '') + '> Levanta no armazém</label><label><input type="radio" name="modo" value="entrega" data-f="ent.modo"' + (e.modo === 'entrega' ? ' checked' : '') + '> Entregamos ao cliente</label></div>' +
+      '<div class="grid2"><label class="f">' + (e.modo === 'entrega' ? 'Data de entrega' : 'Data de levantamento') + '<input type="date" id="f-data" data-f="ent.data" value="' + h(e.data || '') + '"></label>' +
+      (e.modo === 'entrega' ? '<label class="f">Morada de entrega<input id="f-morada" data-f="ent.morada" value="' + h(e.morada || '') + '" placeholder="Rua, código postal e localidade"></label><label class="f">Horário ou contacto na entrega<input id="f-hor" data-f="ent.horario" value="' + h(e.horario || '') + '"></label>' : (S.cfg.armazem ? '<div class="small muted" style="align-self:end">Levantamento em: ' + h(S.cfg.armazem) + '</div>' : '')) +
+      '</div><label class="f" style="margin-top:12px">Observações<textarea id="f-obs" data-f="obs" placeholder="Visível na encomenda e no email ao Financeiro">' + h(o.obs || '') + '</textarea></label>';
+  } else {
+    html += '<dl class="kv"><dt>' + (e.modo === 'entrega' ? 'Entrega' : 'Levantamento') + '</dt><dd>' + h(fmtDate(e.data) || '—') + '</dd>' + (e.modo === 'entrega' ? '<dt>Morada</dt><dd>' + h(e.morada) + '</dd>' + (e.horario ? '<dt>Horário</dt><dd>' + h(e.horario) + '</dd>' : '') : (S.cfg.armazem ? '<dt>Local</dt><dd>' + h(S.cfg.armazem) + '</dd>' : '')) + (o.obs ? '<dt>Observações</dt><dd>' + h(o.obs) + '</dd>' : '') + '</dl>';
+  }
+  html += '</div></section>';
+  // 3. Produtos
+  html += '<section class="panel step' + (o.linhas.length ? ' done' : '') + '"><span class="n">3</span><div><h2>Produtos</h2>' + viewLinhas(o, editavel) + '</div></section>';
+
+  if (editavel) {
+    const canDel = o.estado === 'rascunho' && !o._novo;
+    html += '<div class="sticky-actions"><div class="actions end">' +
+      (canDel ? '<button class="b danger" data-a="apagar">Apagar rascunho</button>' : '') +
+      (o.estado === 'confirmada' ? '<button class="b" data-a="descartar">Descartar alterações</button><button class="b pri" data-a="gravar">Gravar alterações</button>' :
+        '<button class="b" data-a="rascunho">Guardar rascunho</button><button class="b pri" data-a="confirmar">Confirmar encomenda</button>') + '</div></div>';
+    return html;
+  }
+  if (o.estado === 'rascunho') {
+    html += '<div class="actions">' + (pode('registar') ? '<button class="b pri" data-a="editar">Continuar a editar</button>' : '') + '</div>';
+    return html + viewHist(o);
+  }
+  // 4. Preparação
+  html += viewPrep(o);
+  // 5. Pagamento, Financeiro e fatura
+  html += viewPagamento(o);
+  // Ações gerais
+  const acts = [];
+  if (o.estado === 'confirmada' && !o.prep && !o.pagamento && !o.financeiro && pode('registar')) acts.push('<button class="b" data-a="editar">Alterar encomenda</button>');
+  acts.push('<button class="b" data-a="imprimir">Imprimir folha de preparação</button>');
+  if (o.estado === 'confirmada' && !o.fatura && (!o.financeiro || S.isAdmin) && pode('registar')) acts.push('<button class="b danger" data-a="cancelar">Cancelar encomenda</button>');
+  if (o.estado === 'cancelada' && (S.isAdmin || S.mode === 'mem')) acts.push('<button class="b danger" data-a="apagar">Apagar encomenda</button>');
+  html += '<div class="actions" style="margin:8px 0 16px">' + acts.join('') + '</div>';
+  if (o.cancelada) html += '<div class="banner bad">Cancelada a ' + h(fmtDT(o.cancelada.em)) + ' por ' + h(nome(o.cancelada.por)) + (o.cancelada.motivo ? ': ' + h(o.cancelada.motivo) : '') + '.</div>';
+  return html + viewHist(o);
+}
+function viewCliente(o, editavel) {
+  const c = o.cliente;
+  if (!c) {
+    if (!editavel) return '<p class="muted">Sem cliente.</p>';
+    return '<div class="search"><input id="cli-q" type="search" autocomplete="off" placeholder="Procurar por nome, NIF, n.º de cliente ou telefone" value="' + h(S.ui.cliQ) + '" data-in="cliq"><div id="cli-res">' + cliResults() + '</div></div>' +
+      '<div class="actions" style="margin-top:10px"><button class="b link" data-a="clifora">Cliente que não está na lista</button></div>' +
+      (!S.clientes.length && S.loaded.cli ? '<p class="small muted" style="margin-top:6px">A lista de clientes está vazia. Pode carregá-la no separador Clientes ou registar o cliente aqui.</p>' : '');
+  }
+  if (c.foraLista && editavel) {
+    return '<p class="small muted">Cliente fora da lista. Preencha os dados para a fatura.</p><div class="grid2">' +
+      [['nome', 'Nome ou empresa'], ['nif', 'NIF'], ['morada', 'Morada'], ['cp', 'Código postal'], ['localidade', 'Localidade'], ['telefone', 'Telefone'], ['email', 'Email']].map(([k, l]) => '<label class="f">' + l + '<input id="cf-' + k + '" data-f="cli.' + k + '" value="' + h(c[k] || '') + '"' + (k === 'email' ? ' type="email"' : '') + '></label>').join('') +
+      '</div><div class="actions" style="margin-top:10px"><label class="check"><input type="checkbox" data-f="cli._guardar"' + (c._guardar !== false ? ' checked' : '') + '> Guardar na lista de clientes</label><button class="b link" data-a="climudar">Escolher da lista</button></div>';
+  }
+  return '<div class="card-cli"><div style="font-weight:700;font-size:16px">' + h(c.nome) + (c.foraLista ? '<span class="tag">fora da lista</span>' : '') + '</div><dl class="kv" style="margin-top:4px"><dt>NIF</dt><dd>' + h(c.nif || 'sem NIF (consumidor final)') + '</dd>' +
+    ((c.morada || c.localidade) ? '<dt>Morada</dt><dd>' + h([c.morada, [c.cp, c.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ')) + '</dd>' : '') +
+    (c.telefone ? '<dt>Telefone</dt><dd>' + h(c.telefone) + '</dd>' : '') + (c.email ? '<dt>Email</dt><dd>' + h(c.email) + '</dd>' : '') + (c.notas ? '<dt>Notas</dt><dd>' + h(c.notas) + '</dd>' : '') + '</dl></div>' +
+    (editavel ? '<div class="actions" style="margin-top:8px"><button class="b link" data-a="climudar">Mudar de cliente</button></div>' : '');
+}
+function cliResults() {
+  const q = norm(S.ui.cliQ); if (!q) return '';
+  const qd = q.replace(/\D/g, '');
+  const l = S.clientes.filter((c) => c.ativo !== false && (norm([c.nome, c.numero, c.localidade, c.email].join(' ')).includes(q) || (qd.length >= 3 && (String(c.nif || '').includes(qd) || String(c.telefone || '').replace(/\D/g, '').includes(qd))))).slice(0, 12);
+  if (!l.length) return '<div class="results"><div class="empty">Nenhum cliente encontrado. Use “Cliente que não está na lista”.</div></div>';
+  return '<div class="results">' + l.map((c) => '<button data-a="clipick" data-id="' + h(c.id) + '"><span><b>' + h(c.nome) + '</b><br><span class="small muted">' + h([c.localidade, c.telefone].filter(Boolean).join(' · ')) + '</span></span><span class="small muted">' + h(c.nif ? 'NIF ' + c.nif : '') + '</span></button>').join('') + '</div>';
+}
+function prodResults() {
+  const q = norm(S.ui.prodQ); if (!q) return '';
+  const words = q.split(' ');
+  const l = S.produtos.filter((p) => p.ativo !== false && words.every((w) => norm(p.codigo + ' ' + p.descricao).includes(w))).slice(0, 15);
+  if (!l.length) return '<div class="results"><div class="empty">' + (S.produtos.length ? 'Nenhum produto encontrado.' : 'Ainda não há produtos: carregue-os no separador Produtos.') + '</div></div>';
+  return '<div class="results">' + l.map((p) => '<button data-a="addlinha" data-cod="' + h(p.codigo) + '"><span><span class="code">' + h(p.codigo) + '</span> ' + h(p.descricao) + '</span><span class="small muted" style="white-space:nowrap">' + h(p.unidade || 'kg') + '</span></button>').join('') + '</div>';
+}
+function viewLinhas(o, editavel) {
+  let html = '';
+  if (editavel) html += '<div class="search" style="margin-bottom:12px"><input id="prod-q" type="search" autocomplete="off" placeholder="Procurar produto por código ou descrição" value="' + h(S.ui.prodQ) + '" data-in="prodq"><div id="prod-res">' + prodResults() + '</div></div>';
+  if (!o.linhas.length) return html + '<p class="muted">Ainda sem produtos.</p>';
+  if (editavel) return html + '<div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Produto</th><th class="num">Quantidade</th><th>Unidade</th><th>Embalamento</th><th></th></tr></thead><tbody>' + o.linhas.map((l, i) => '<tr><td class="code">' + h(l.codigo) + '</td><td>' + h(l.descricao) + '</td><td class="num"><input class="qty" id="q-' + i + '" inputmode="decimal" data-l="' + i + '" data-k="qtd" value="' + h(numStr(l.qtd)) + '"></td><td>' + h(l.unidade || 'kg') + '</td><td><select id="e-' + i + '" data-l="' + i + '" data-k="emb" style="min-width:130px' + (l.emb ? '' : ';border-color:var(--warn)') + '"><option value="">Escolher…</option>' + EMB.map((x) => '<option' + (l.emb === x ? ' selected' : '') + '>' + x + '</option>').join('') + '</select></td><td><button class="b link" data-a="dellinha" data-i="' + i + '" aria-label="Retirar ' + h(l.codigo) + '">Retirar</button></td></tr>').join('') + '</tbody></table></div><p class="small muted" style="margin-top:8px">Indique o produto, a quantidade em kg e o embalamento (sacos, granel ou big bag). O mesmo produto pode ir em dois embalamentos: acrescente-o outra vez. Os lotes e as quantidades que saem ficam a cargo de quem prepara; os preços vêm da lista de produtos.</p>';
+  const prep = !!o.prep;
+  html += '<div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Produto</th><th class="num">Quantidade</th><th>Unidade</th><th class="num">Preço s/IVA</th><th class="num">IVA</th><th class="num">Total s/IVA</th>' + (editavel ? '<th></th>' : '') + '</tr></thead><tbody>';
+  o.linhas.forEach((l, i) => {
+    const q = qtdFinal(l, o); const alt = l.precoLista != null && Number(l.preco) !== Number(l.precoLista);
+    html += '<tr><td class="code">' + h(l.codigo) + '</td><td>' + h(l.descricao) + (l.emb ? '<div class="listrow-sub">' + h(l.emb) + '</div>' : '') + (l.lote ? '<div class="listrow-sub">Lote ' + h(l.lote) + '</div>' : '') + '</td>' +
+      '<td class="num">' + (editavel ? '<input class="qty" id="q-' + i + '" inputmode="decimal" data-l="' + i + '" data-k="qtd" value="' + h(numStr(l.qtd)) + '">' : h(nf(q)) + (prep && Number(l.qtdPrep) !== Number(l.qtd) ? '<div class="listrow-sub">pedido ' + h(nf(l.qtd)) + '</div>' : '')) + '</td>' +
+      '<td>' + h(l.unidade || 'kg') + '</td>' +
+      '<td class="num">' + (editavel ? '<input class="price" id="p-' + i + '" inputmode="decimal" data-l="' + i + '" data-k="preco" value="' + h(numStr(l.preco)) + '">' : h(eur(l.preco))) + (alt ? '<div class="listrow-sub" style="color:var(--warn)">lista ' + h(eur(l.precoLista)) + '</div>' : '') + '</td>' +
+      '<td class="num">' + (isFinite(Number(l.iva)) && l.iva !== null && l.iva !== '' ? h(numStr(l.iva)) + '%' : '<span style="color:var(--bad)">em falta</span>') + '</td>' +
+      '<td class="num" id="lt-' + i + '">' + h(eur(r2(q * (Number(l.preco) || 0)))) + '</td>' +
+      (editavel ? '<td><button class="b link" data-a="dellinha" data-i="' + i + '" aria-label="Retirar ' + h(l.codigo) + '">Retirar</button></td>' : '') + '</tr>';
+  });
+  html += '</tbody></table></div><div id="totais" style="display:flex;margin-top:12px">' + viewTotais(o) + '</div>';
+  return html;
+}
+function viewTotais(o) {
+  const t = totais(o);
+  return '<div class="totals"><div><span>Total sem IVA</span><span>' + h(eur(t.base)) + '</span></div>' + t.linhasIva.map((x) => '<div class="muted"><span>IVA ' + (x.taxa === '?' ? '(taxa em falta)' : h(numStr(x.taxa)) + '%') + '</span><span>' + h(eur(x.iva)) + '</span></div>').join('') + '<div class="grand"><span>Total</span><span>' + h(eur(t.total)) + '</span></div></div>';
+}
+function updateTotais(o) {
+  o.linhas.forEach((l, i) => { const c = document.getElementById('lt-' + i); if (c) c.textContent = eur(r2(qtdFinal(l, o) * (Number(l.preco) || 0))); });
+  const t = $('#totais'); if (t) t.innerHTML = viewTotais(o);
+}
+function viewPrep(o) {
+  const ativo = o.estado === 'confirmada';
+  let html = '<section class="panel step' + (o.prep ? ' done' : '') + (ativo || o.prep ? '' : ' locked') + '"><span class="n">4</span><div><h2>Preparação</h2>';
+  if (o.prep) {
+    html += '<p>Preparada a <b>' + h(fmtDT(o.prep.em)) + '</b> por ' + h(nome(o.prep.por)) + '.' + (o.prep.nota ? ' ' + h(o.prep.nota) : '') + '</p>';
+    if (o.linhas.some((l) => Number(l.qtdPrep) !== Number(l.qtd))) html += '<div class="banner warn">A quantidade preparada é diferente da encomendada. O total da encomenda já usa a quantidade preparada.</div>';
+    if (o.estado === 'confirmada' && !o.financeiro && pode('preparar')) html += '<button class="b link" data-a="desfazerprep" style="padding-left:0">Desfazer preparação</button>';
+    return html + '</div></section>';
+  }
+  if (!ativo) return html + '<p class="muted">—</p></div></section>';
+  if (!pode('preparar')) return html + '<p class="muted">À espera de quem prepara.</p></div></section>';
+  const pf = S.ui.prepForm && S.ui.prepForm.id === o.id ? S.ui.prepForm : (S.ui.prepForm = { id: o.id, linhas: o.linhas.map((l) => ({ qtdPrep: l.qtd, lote: '' })), nota: '' });
+  html += '<p class="small muted">Indique o lote e confirme a quantidade que sai de cada produto.' + (faltaPreco(o).filter((c) => !S.produtos.some((p) => p.codigo === c && p.preco != null && p.iva != null)).length ? '</p><div class="banner warn">Sem preço ou IVA na lista: ' + h(faltaPreco(o).join(', ')) + '. Corrija no separador Produtos antes do pagamento.</div><p class="small muted">' : '') + ' Se for diferente da encomendada, corrija-a aqui: é essa que se fatura.</p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Produto</th><th class="num">Encomendada</th><th class="num">Preparada</th><th>Lote' + (loteObrig() ? '' : ' (opcional)') + '</th></tr></thead><tbody>' +
+    o.linhas.map((l, i) => '<tr><td class="code">' + h(l.codigo) + '</td><td>' + h(descE(l)) + '</td><td class="num">' + h(nf(l.qtd)) + ' ' + h(l.unidade || 'kg') + '</td><td class="num"><input class="qty" id="pp-' + i + '" inputmode="decimal" data-p="' + i + '" data-k="qtdPrep" value="' + h(numStr(pf.linhas[i] ? pf.linhas[i].qtdPrep : l.qtd)) + '"></td><td><input class="lote" id="pl-' + i + '" data-p="' + i + '" data-k="lote" value="' + h(pf.linhas[i] ? pf.linhas[i].lote : '') + '"></td></tr>').join('') +
+    '</tbody></table></div><label class="f" style="margin-top:12px">Nota da preparação (opcional)<input id="pp-nota" data-p="nota" value="' + h(pf.nota || '') + '"></label>' +
+    '<div class="actions" style="margin-top:12px"><button class="b pri" data-a="preparada">Marcar como preparada</button></div>';
+  return html + '</div></section>';
+}
+function viewPagamento(o) {
+  const ativo = o.estado === 'confirmada'; const t = totais(o);
+  let html = '<section class="panel step' + (o.fatura ? ' done' : '') + (ativo ? '' : ' locked') + '"><span class="n">5</span><div><h2>Pagamento e fatura</h2>';
+  // pagamento
+  html += '<h3>Pagamento</h3>';
+  if (o.pagamento) {
+    const pg = o.pagamento;
+    html += '<p><b>' + h(eur(pg.valor)) + '</b> em ' + h(pg.meio) + ', recebido a ' + h(fmtDT(pg.em)) + ' por ' + h(nome(pg.por)) + (pg.ref ? ' (ref. ' + h(pg.ref) + ')' : '') + '.</p>';
+    if (r2(pg.valor) !== t.total) html += '<div class="banner warn">O valor recebido é diferente do total da encomenda (' + h(eur(t.total)) + ').</div>';
+    if (ativo && !o.fatura && pode('pagamento') && (!o.financeiro || S.isAdmin)) html += '<button class="b link" data-a="anularpag" style="padding-left:0">Anular pagamento</button>';
+  } else if (!ativo) html += '<p class="muted">—</p>';
+  else if (!pode('pagamento')) html += '<p class="muted">Por pagar.</p>';
+  else {
+    const pf = S.ui.payForm && S.ui.payForm.id === o.id ? S.ui.payForm : (S.ui.payForm = { id: o.id, meio: '', valor: null, ref: '' });
+    const meios = (S.cfg.meiosPagamento && S.cfg.meiosPagamento.length ? S.cfg.meiosPagamento : DEFAULT_CFG.meiosPagamento);
+    html += (!o.prep ? '<p class="small muted">Pode registar o pagamento antes da preparação, se o cliente pagar logo.</p>' : '') +
+      '<div class="radios" style="margin-bottom:12px">' + meios.map((m) => '<label><input type="radio" name="meio" value="' + h(m) + '" data-y="meio"' + (pf.meio === m ? ' checked' : '') + '> ' + h(m) + '</label>').join('') + '</div>' +
+      '<div class="grid2"><label class="f">Valor recebido (€)<input id="pay-valor" inputmode="decimal" data-y="valor" value="' + h(numStr(pf.valor == null ? t.total : pf.valor)) + '"></label><label class="f">Referência (opcional)<input id="pay-ref" data-y="ref" value="' + h(pf.ref || '') + '" placeholder="Ex.: n.º do talão ou do MB WAY"></label></div>' +
+      '<div class="actions" style="margin-top:12px"><button class="b pri" data-a="pagar">Registar pagamento de ' + h(eur(t.total)) + '</button></div>';
+  }
+  // financeiro
+  html += '<h3 style="margin-top:18px">Financeiro</h3>';
+  const regra = S.cfg.envioFinanceiro || 'pagamento';
+  if (o.financeiro) {
+    html += '<p>Enviado a ' + h((o.financeiro.para || []).join(', ')) + ' a ' + h(fmtDT(o.financeiro.em)) + ' por ' + h(nome(o.financeiro.por)) + '.' + (o.financeiro.pagamentoAvisado ? ' Pagamento comunicado a ' + h(fmtDT(o.financeiro.pagamentoAvisado)) + '.' : '') + '</p>';
+  } else if (ativo) {
+    const falta = regra === 'pagamento' ? [!o.prep && 'a preparação', !o.pagamento && 'o pagamento'].filter(Boolean) : regra === 'preparada' ? [!o.prep && 'a preparação'].filter(Boolean) : [];
+    html += '<p class="small muted">' + (regra === 'manual' ? 'O envio ao Financeiro é feito com o botão.' : falta.length ? 'Segue sozinho para ' + h(S.cfg.emailFinanceiro) + ' quando estiver registado ' + h(falta.join(' e ')) + '.' : 'Pronto para enviar.') + '</p>';
+  }
+  if (ativo && !o.fatura && (pode('pagamento') || pode('preparar'))) {
+    const podeEnviar = !!o.prep;
+    html += '<div class="actions">' + (S.caps.mcp ? '<button class="b' + (!o.financeiro && podeEnviar ? ' pri' : '') + '" data-a="financeiro"' + (podeEnviar ? '' : ' disabled title="Disponível depois da preparação"') + '>' + (o.financeiro ? 'Reenviar ao Financeiro' : 'Enviar ao Financeiro') + '</button>' : '') +
+      '<button class="b" data-a="copiaremail"' + (podeEnviar ? '' : ' disabled') + '>Copiar email</button>' + (!S.caps.mcp && !o.financeiro ? '<button class="b" data-a="marcarfin"' + (podeEnviar ? '' : ' disabled') + '>Marcar como enviado ao Financeiro</button>' : '') + '</div>';
+  }
+  // fatura
+  html += '<h3 style="margin-top:18px">Fatura</h3>';
+  if (o.fatura) html += '<p>Fatura <b>' + h(o.fatura.numero) + '</b>, registada a ' + h(fmtDT(o.fatura.em)) + ' por ' + h(nome(o.fatura.por)) + '.</p>' + (pode('pagamento') && o.estado === 'confirmada' ? '<button class="b link" data-a="anularft" style="padding-left:0">Corrigir n.º da fatura</button>' : '');
+  else if (ativo && pode('pagamento')) html += '<div class="actions"><input id="ft-num" placeholder="N.º da fatura (ex.: FR 2026/123)" style="max-width:280px"><button class="b" data-a="fatura"' + (o.financeiro || o.prep ? '' : ' disabled') + '>Registar fatura</button></div><p class="small muted" style="margin-top:6px">Quando o Financeiro emitir a fatura, registe aqui o número. A encomenda fica concluída.</p>';
+  else html += '<p class="muted">—</p>';
+  return html + '</div></section>';
+}
+function viewHist(o) {
+  const l = (o.historico || []).slice().reverse();
+  if (!l.length) return '';
+  return '<section class="panel"><h2>Histórico</h2><ul class="hist">' + l.map((x) => '<li><b>' + h(x.acao) + '</b> · ' + h(fmtDT(x.em)) + ' · ' + h(nome(x.por)) + (x.det ? '<div class="muted">' + h(x.det) + '</div>' : '') + '</li>').join('') + '</ul></section>';
+}
+
+/* ---------------------------------------------------------------- produtos */
+const PROD_COLS = { codigo: ['codigo', 'cod', 'cod.', 'referencia', 'ref', 'artigo', 'cod artigo', 'codigo artigo'], descricao: ['descricao', 'designacao', 'produto', 'nome', 'descricao artigo'], unidade: ['unidade', 'un', 'un.', 'unid', 'unidade de venda'], preco: ['preco', 'preco s/iva', 'preco sem iva', 'preco unitario', 'pvp', 'preco (eur)', 'preco s/ iva (eur)', 'preco s/iva (eur)'], iva: ['iva', 'iva (%)', 'taxa iva', 'taxa de iva', '% iva'] };
+function viewProdutos() {
+  const g = pode('gerir');
+  let html = '<div class="pagehead"><div><h1>Produtos</h1><p class="muted small">' + S.produtos.length + ' produtos. Preços sem IVA, por unidade de venda.</p></div><div class="actions">' +
+    (g ? '<button class="b" data-a="modelo" data-v="produtos">Descarregar modelo Excel</button><label class="b" style="display:inline-flex;align-items:center;cursor:pointer">Importar Excel<input type="file" accept=".xlsx,.xls,.csv" data-in="impprod" hidden></label><button class="b pri" data-a="prodnovo">Adicionar produto</button>' : '') + '</div></div>';
+  if (S.ui.imp && S.ui.imp.tipo === 'produtos') html += viewImport();
+  if (S.ui.prodEdit) html += viewProdEdit();
+  if (!S.produtos.length) return html + '<div class="panel empty-state"><h2>Ainda não há produtos</h2><p>Importe a lista em Excel com as colunas Código, Descrição, Unidade, Preço s/IVA e IVA (%), ou acrescente os produtos um a um.</p></div>';
+  html += '<div style="max-width:420px;margin-bottom:12px"><input id="prod-s" type="search" placeholder="Procurar produto" value="' + h(S.ui.prodSearch) + '" data-in="prods"></div>';
+  const q = norm(S.ui.prodSearch);
+  const l = S.produtos.filter((p) => !q || norm(p.codigo + ' ' + p.descricao).includes(q)).sort((a, b) => String(a.codigo).localeCompare(String(b.codigo), 'pt', { numeric: true }));
+  html += '<div class="tbl-wrap"><table><thead><tr><th>Código</th><th>Descrição</th><th>Unidade</th><th class="num">Preço s/IVA</th><th class="num">IVA</th><th>Estado</th>' + (g ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    l.map((p) => '<tr class="' + (p.ativo === false ? 'off' : '') + '"><td class="code">' + h(p.codigo) + '</td><td>' + h(p.descricao) + '</td><td>' + h(p.unidade || 'kg') + '</td><td class="num">' + (p.preco == null ? '<span style="color:var(--bad)">em falta</span>' : h(eur(p.preco))) + '</td><td class="num">' + (p.iva == null ? '<span style="color:var(--bad)">em falta</span>' : h(numStr(p.iva)) + '%') + '</td><td>' + (p.ativo === false ? 'Inativo' : 'Ativo') + '</td>' + (g ? '<td><button class="b link" data-a="prodedit" data-cod="' + h(p.codigo) + '">Editar</button></td>' : '') + '</tr>').join('') + '</tbody></table></div>';
+  return html;
+}
+function viewProdEdit() {
+  const p = S.ui.prodEdit;
+  return '<section class="panel"><h2>' + (p._novo ? 'Novo produto' : 'Editar ' + h(p.codigo)) + '</h2><div class="grid2">' +
+    '<label class="f">Código<input id="pe-codigo" data-e="prod.codigo" value="' + h(p.codigo || '') + '"' + (p._novo ? '' : ' disabled') + '></label>' +
+    '<label class="f">Descrição<input id="pe-descricao" data-e="prod.descricao" value="' + h(p.descricao || '') + '"></label>' +
+    '<label class="f">Unidade de venda<input id="pe-unidade" data-e="prod.unidade" value="' + h(p.unidade || 'kg') + '" placeholder="kg"></label>' +
+    '<label class="f">Preço sem IVA (€)<input id="pe-preco" inputmode="decimal" data-e="prod.preco" value="' + h(numStr(p.preco)) + '"></label>' +
+    '<label class="f">IVA (%)<input id="pe-iva" inputmode="decimal" data-e="prod.iva" value="' + h(numStr(p.iva)) + '"></label>' +
+    '<label class="check" style="align-self:end"><input type="checkbox" data-e="prod.ativo"' + (p.ativo !== false ? ' checked' : '') + '> Ativo (aparece nas encomendas)</label></div>' +
+    '<div class="actions" style="margin-top:12px"><button class="b" data-a="prodcancel">Cancelar</button><button class="b pri" data-a="prodsave">Guardar produto</button></div></section>';
+}
+
+/* ---------------------------------------------------------------- clientes */
+const CLI_COLS = { morada2: ['morada2', 'morada 2'], numero: ['entidade', 'n', 'n.', 'no', 'numero', 'n cliente', 'n. cliente', 'n.o cliente', 'numero cliente', 'cod cliente', 'codigo cliente', 'codigo'], nome: ['nome', 'cliente', 'designacao', 'empresa', 'nome cliente', 'razao social'], nif: ['nif', 'contribuinte', 'nipc', 'n contribuinte', 'n. contribuinte', 'n.o contribuinte', 'numero contribuinte', 'numero de contribuinte'], morada: ['morada', 'endereco', 'rua'], cp: ['codigo postal', 'cod postal', 'cod. postal', 'cp'], localidade: ['localidade cod. postal', 'localidade cod postal', 'localidade', 'cidade', 'concelho'], telefone: ['telefone', 'telemovel', 'tel', 'tlm', 'contacto'], email: ['email', 'e-mail', 'mail'] };
+const CLI_FIELDS = [['numero', 'N.º de cliente'], ['nome', 'Nome ou empresa'], ['nif', 'NIF'], ['morada', 'Morada'], ['cp', 'Código postal'], ['localidade', 'Localidade'], ['telefone', 'Telefone'], ['email', 'Email'], ['notas', 'Notas']];
+function viewClientes() {
+  const g = pode('gerir');
+  let html = '<div class="pagehead"><div><h1>Clientes</h1><p class="muted small">' + S.clientes.filter((c) => c.ativo !== false).length + ' clientes ativos.</p></div><div class="actions">' +
+    (g ? '<button class="b" data-a="modelo" data-v="clientes">Descarregar modelo Excel</button><label class="b" style="display:inline-flex;align-items:center;cursor:pointer">Importar Excel<input type="file" accept=".xlsx,.xls,.csv" data-in="impcli" hidden></label>' : '') + (pode('registar') || g ? '<button class="b pri" data-a="clinovo">Adicionar cliente</button>' : '') + '</div></div>';
+  if (S.ui.imp && S.ui.imp.tipo === 'clientes') html += viewImport();
+  if (S.ui.cliEdit) html += viewCliEdit();
+  if (!S.clientes.length) return html + '<div class="panel empty-state"><h2>Ainda não há clientes</h2><p>Importe a lista em Excel (Nome, NIF, Morada, Código postal, Localidade, Telefone, Email) ou acrescente-os um a um. Os clientes registados numa encomenda também ficam aqui.</p></div>';
+  html += '<div style="max-width:420px;margin-bottom:12px"><input id="cli-s" type="search" placeholder="Procurar cliente" value="' + h(S.ui.cliSearch) + '" data-in="clis"></div>';
+  const q = norm(S.ui.cliSearch);
+  const l = S.clientes.filter((c) => !q || norm([c.nome, c.nif, c.numero, c.localidade, c.telefone, c.email].join(' ')).includes(q)).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt'));
+  html += '<div class="tbl-wrap"><table><thead><tr><th>Nome</th><th>NIF</th><th class="hide-sm">Localidade</th><th class="hide-sm">Telefone</th><th class="hide-sm">Email</th>' + (g ? '<th></th>' : '') + '</tr></thead><tbody>' +
+    l.slice(0, 500).map((c) => '<tr class="' + (c.ativo === false ? 'off' : '') + '"><td>' + h(c.nome) + (c.numero ? '<div class="listrow-sub">n.º ' + h(c.numero) + '</div>' : '') + '</td><td>' + h(c.nif || '') + '</td><td class="hide-sm">' + h(c.localidade || '') + '</td><td class="hide-sm">' + h(c.telefone || '') + '</td><td class="hide-sm">' + h(c.email || '') + '</td>' + (g ? '<td><button class="b link" data-a="cliedit" data-id="' + h(c.id) + '">Editar</button></td>' : '') + '</tr>').join('') + '</tbody></table></div>';
+  return html;
+}
+function viewCliEdit() {
+  const c = S.ui.cliEdit;
+  return '<section class="panel"><h2>' + (c._novo ? 'Novo cliente' : 'Editar cliente') + '</h2><div class="grid2">' +
+    CLI_FIELDS.map(([k, l]) => '<label class="f">' + l + '<input id="ce-' + k + '" data-e="cli.' + k + '" value="' + h(c[k] || '') + '"></label>').join('') +
+    '<label class="check" style="align-self:end"><input type="checkbox" data-e="cli.ativo"' + (c.ativo !== false ? ' checked' : '') + '> Ativo</label></div>' +
+    '<div class="actions" style="margin-top:12px"><button class="b" data-a="clicancel">Cancelar</button><button class="b pri" data-a="clisave">Guardar cliente</button></div></section>';
+}
+
+/* ---------------------------------------------------------------- importação Excel */
+function findCols(rows, map) {
+  for (let r = 0; r < Math.min(rows.length, 15); r++) {
+    const hdr = (rows[r] || []).map((x) => norm(x).replace(/º|ª/g, '').replace(/\s*:\s*$/, ''));
+    const cols = {}; let hits = 0;
+    for (const [k, al] of Object.entries(map)) {
+      let idx = hdr.findIndex((x) => al.includes(x));
+      if (idx < 0 && k === 'preco') idx = hdr.findIndex((x) => x.startsWith('preco'));
+      if (idx < 0 && k === 'iva') idx = hdr.findIndex((x, i) => /(^|\s)iva(\s|$|\()/.test(x) && !x.startsWith('preco') && i !== cols.preco);
+      if (idx >= 0) { cols[k] = idx; hits++; }
+    }
+    if (hits >= 2) return { row: r, cols };
+  }
+  return null;
+}
+async function importar(file, tipo) {
+  if (!window.XLSX) return toast('O leitor de Excel não carregou. Recarregue a página.');
+  try {
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+    const map = tipo === 'produtos' ? PROD_COLS : CLI_COLS;
+    let found = null, sheet = null, rows = null;
+    for (const sn of wb.SheetNames) { const rr = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, raw: true, defval: '' }); const f = findCols(rr, map); if (f) { found = f; sheet = sn; rows = rr; break; } }
+    if (!found) return toast('Não encontrei as colunas esperadas no ficheiro. Use o modelo Excel desta página.', 7000);
+    const { row, cols } = found; const itens = []; const erros = [];
+    for (let i = row + 1; i < rows.length; i++) {
+      const r = rows[i]; const get = (k) => cols[k] == null ? '' : r[cols[k]];
+      if (!r.some((x) => String(x).trim() !== '')) continue;
+      if (tipo === 'produtos') {
+        const codigo = String(get('codigo')).trim(); const descricao = String(get('descricao')).trim();
+        if (!codigo) { if (descricao) erros.push('Linha ' + (i + 1) + ': sem código.'); continue; }
+        let preco = num(get('preco')); let iva = num(get('iva'));
+        if (isFinite(iva) && iva > 0 && iva < 1) iva = r2(iva * 100);
+        if (cols.preco != null && String(get('preco')).trim() !== '' && !isFinite(preco)) erros.push('Linha ' + (i + 1) + ' (' + codigo + '): preço inválido.');
+        itens.push({ codigo, descricao, unidade: String(get('unidade')).trim(), preco: isFinite(preco) ? r2(preco) : null, iva: isFinite(iva) ? iva : null });
+      } else {
+        const nomeC = String(get('nome')).trim(); if (!nomeC) continue;
+        const c = { nome: nomeC }; for (const k of ['numero', 'nif', 'morada', 'cp', 'localidade', 'telefone', 'email']) c[k] = String(get(k)).trim();
+        c.nif = c.nif.replace(/\s/g, '').replace(/^PT/i, '');
+        const m2 = String(get('morada2')).trim(); if (m2) c.morada = [c.morada, m2].filter(Boolean).join(', ');
+        itens.push(c);
+      }
+    }
+    // comparação
+    let novos = 0, alterados = 0, iguais = 0;
+    for (const it of itens) {
+      const ex = tipo === 'produtos' ? S.produtos.find((p) => p.codigo === it.codigo) : cliMatch(it);
+      if (!ex) novos++; else if (Object.keys(it).some((k) => it[k] !== '' && it[k] != null && String(it[k]) !== String(ex[k] == null ? '' : ex[k]))) alterados++; else iguais++;
+    }
+    S.ui.imp = { tipo, nome: file.name, sheet, itens, erros, novos, alterados, iguais, colunas: Object.keys(cols), desativar: false };
+    render();
+  } catch (e) { toast('Não consegui ler o ficheiro: ' + ((e && e.message) || e)); }
+}
+function cliMatch(it) {
+  const nif = String(it.nif || '').replace(/\D/g, '');
+  if (nif.length >= 9) { const c = S.clientes.find((x) => String(x.nif || '').replace(/\D/g, '') === nif); if (c) return c; }
+  if (it.numero) { const c = S.clientes.find((x) => x.numero && String(x.numero) === String(it.numero)); if (c) return c; }
+  return S.clientes.find((x) => norm(x.nome) === norm(it.nome));
+}
+function viewImport() {
+  const m = S.ui.imp; const nomes = { codigo: 'Código', descricao: 'Descrição', unidade: 'Unidade', preco: 'Preço', iva: 'IVA', numero: 'N.º', morada2: 'Morada 2', nome: 'Nome', nif: 'NIF', morada: 'Morada', cp: 'Código postal', localidade: 'Localidade', telefone: 'Telefone', email: 'Email' };
+  const semIva = m.tipo === 'produtos' ? m.itens.filter((x) => x.iva == null).length : 0; const semPreco = m.tipo === 'produtos' ? m.itens.filter((x) => x.preco == null).length : 0;
+  return '<section class="panel" style="border-color:var(--brand)"><h2>Importar ' + h(m.nome) + '</h2><p class="small">Folha <b>' + h(m.sheet) + '</b>. Colunas reconhecidas: ' + h(m.colunas.map((k) => nomes[k]).join(', ')) + '.</p>' +
+    '<p><b>' + m.itens.length + '</b> linhas: ' + m.novos + ' novos, ' + m.alterados + ' com alterações, ' + m.iguais + ' iguais.</p>' +
+    (semPreco ? '<div class="banner warn">' + semPreco + ' produtos sem preço. Ficam na lista e podem ser encomendados, mas o pagamento só se regista quando tiverem preço.</div>' : '') +
+    (semIva ? '<div class="banner warn">' + semIva + ' produtos sem taxa de IVA. Indique-a no ficheiro ou depois, em Editar.</div>' : '') +
+    (m.erros.length ? '<div class="banner bad">' + m.erros.slice(0, 8).map(h).join('<br>') + (m.erros.length > 8 ? '<br>… e mais ' + (m.erros.length - 8) : '') + '</div>' : '') +
+    '<div class="tbl-wrap" style="max-height:260px;overflow-y:auto;margin-bottom:12px"><table><thead><tr>' + m.colunas.map((k) => '<th>' + h(nomes[k]) + '</th>').join('') + '</tr></thead><tbody>' +
+    m.itens.slice(0, 40).map((it) => '<tr>' + m.colunas.map((k) => '<td>' + h(k === 'preco' ? (it.preco == null ? '—' : eur(it.preco)) : k === 'iva' ? (it.iva == null ? '—' : numStr(it.iva) + '%') : it[k]) + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>' +
+    (m.itens.length > 40 ? '<p class="small muted">A mostrar as primeiras 40 linhas.</p>' : '') +
+    '<label class="check" style="margin-bottom:12px"><input type="checkbox" data-in="impdes"' + (m.desativar ? ' checked' : '') + '> Desativar ' + (m.tipo === 'produtos' ? 'os produtos' : 'os clientes') + ' que não estão neste ficheiro</label>' +
+    '<div class="actions"><button class="b" data-a="impcancel">Cancelar</button><button class="b pri" data-a="impaplicar">Aplicar importação</button></div></section>';
+}
+async function aplicarImport() {
+  const m = S.ui.imp; if (!m) return;
+  S.ui.busy = true;
+  try {
+    if (m.tipo === 'produtos') {
+      const by = new Map(S.produtos.map((p) => [p.codigo, clone(p)]));
+      const vistos = new Set();
+      for (const it of m.itens) { vistos.add(it.codigo); const ex = by.get(it.codigo) || { ativo: true }; by.set(it.codigo, Object.assign(ex, { codigo: it.codigo, descricao: it.descricao || ex.descricao || '', unidade: it.unidade || ex.unidade || '', preco: it.preco != null ? it.preco : (ex.preco != null ? ex.preco : null), iva: it.iva != null ? it.iva : (ex.iva != null ? ex.iva : null), ativo: true })); }
+      if (m.desativar) for (const [k, p] of by) if (!vistos.has(k)) p.ativo = false;
+      await store.saveProdutos([...by.values()]);
+    } else {
+      const vistos = new Set(); const mud = new Map();
+      for (const it of m.itens) {
+        const ex = cliMatch(it); const c = ex ? clone(ex) : { id: uid('c_'), ativo: true, criadoEm: nowISO() };
+        for (const k of Object.keys(it)) if (it[k] !== '') c[k] = it[k];
+        c.ativo = true; c.atualizadoEm = nowISO(); vistos.add(c.id); mud.set(c.id, c);
+        if (!ex) S.clientes.push(c); else Object.assign(ex, c); // evita duplicados dentro do mesmo ficheiro
+      }
+      if (m.desativar) for (const c of S.clientes) if (!vistos.has(c.id) && c.ativo !== false) mud.set(c.id, Object.assign(clone(c), { ativo: false }));
+      await store.saveClientes([...mud.values()]);
+    }
+    toast('Importação aplicada: ' + m.itens.length + ' linhas.'); S.ui.imp = null;
+  } catch (e) { toast('A importação falhou: ' + ((e && e.message) || e)); }
+  finally { S.ui.busy = false; render(); }
+}
+async function descarregarModelo(tipo) {
+  if (!window.XLSX) return toast('O gerador de Excel não carregou. Recarregue a página.');
+  const ws = XLSX.utils.aoa_to_sheet([tipo === 'produtos' ? ['Código', 'Descrição', 'Unidade', 'Preço s/IVA (€)', 'IVA (%)'] : ['N.º cliente', 'Nome', 'NIF', 'Morada', 'Código postal', 'Localidade', 'Telefone', 'Email']]);
+  ws['!cols'] = (tipo === 'produtos' ? [12, 40, 16, 16, 10] : [12, 36, 14, 40, 14, 20, 16, 30]).map((w) => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, tipo === 'produtos' ? 'Produtos' : 'Clientes');
+  await guardarFicheiro('Modelo ' + (tipo === 'produtos' ? 'produtos' : 'clientes') + ' rações.xlsx', XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
+}
+async function exportarEncomendas() {
+  if (!window.XLSX) return toast('O gerador de Excel não carregou. Recarregue a página.');
+  const f = FILTROS.find((x) => x[0] === S.ui.filtro) || FILTROS[0];
+  const l = S.orders.filter(f[2]).sort((a, b) => String(a.criadaEm).localeCompare(String(b.criadaEm)));
+  const rows = [['Encomenda', 'Criada', 'Estado', 'Cliente', 'NIF', 'Levantamento/entrega', 'Data', 'Código', 'Produto', 'Embalamento', 'Quantidade', 'Unidade', 'Preço s/IVA', 'IVA %', 'Total s/IVA', 'Pagamento', 'Valor pago', 'Fatura']];
+  for (const o of l) for (const x of o.linhas) { const q = qtdFinal(x, o); rows.push([o.ref, fmtDate(o.criadaEm), FASES[fase(o)], o.cliente ? o.cliente.nome : '', o.cliente ? String(o.cliente.nif || '') : '', o.entrega.modo === 'entrega' ? 'Entrega' : 'Levantamento', fmtDate(o.entrega.data), String(x.codigo), x.descricao, x.emb || '', q, x.unidade || 'kg', Number(x.preco) || 0, Number(x.iva) || 0, r2(q * (Number(x.preco) || 0)), o.pagamento ? o.pagamento.meio : '', o.pagamento ? o.pagamento.valor : '', o.fatura ? o.fatura.numero : '']); }
+  const ws = XLSX.utils.aoa_to_sheet(rows);
+  for (let i = 1; i < rows.length; i++) for (const c of [4, 7]) { const a = XLSX.utils.encode_cell({ r: i, c }); if (ws[a]) ws[a].t = 's'; }
+  ws['!cols'] = [16, 11, 22, 32, 12, 14, 11, 12, 36, 12, 10, 12, 11, 7, 12, 16, 11, 16].map((w) => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Encomendas');
+  await guardarFicheiro('Encomendas rações ' + todayISO() + '.xlsx', XLSX.write(wb, { type: 'array', bookType: 'xlsx' }));
+}
+async function guardarFicheiro(nomeF, data) {
+  const blob = new Blob([data], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  if (S.caps.dl) { try { await S.caps.dl.save({ filename: nomeF, data: blob }); toast('Ficheiro descarregado: ' + nomeF); return; } catch (e) { if (e && e.code === 'declined') return; } }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nomeF; document.body.appendChild(a); a.click(); a.remove(); } catch (e) { toast('Não foi possível descarregar o ficheiro aqui.'); }
+}
+
+/* ---------------------------------------------------------------- definições */
+function viewDefinicoes() {
+  const adm = S.isAdmin || S.mode === 'mem';
+  const c = S.ui.cfgForm || (S.ui.cfgForm = clone(Object.assign({}, DEFAULT_CFG, S.cfg, { funcoes: Object.assign({}, DEFAULT_CFG.funcoes, S.cfg.funcoes || {}) })));
+  const dis = adm ? '' : ' disabled';
+  let html = '<div class="pagehead"><div><h1>Definições</h1><p class="muted small">' + (adm ? 'Só os editores da app alteram estas definições.' : 'Só os editores da app alteram estas definições. Está em modo de leitura.') + '</p></div></div>';
+  html += '<section class="panel"><h2>Os meus dados</h2><dl class="kv"><dt>Nome</dt><dd>' + h(S.me.name || '—') + '</dd><dt>Email</dt><dd>' + h(S.me.email || 'não disponível') + '</dd><dt>Funções</dt><dd>' + Object.keys(ROLES).filter(pode).map((k) => h(ROLES[k])).join(', ') + '</dd></dl></section>';
+  html += '<section class="panel"><h2>Financeiro</h2><div class="grid2"><label class="f">Email do Financeiro<input id="cfg-fin" data-c="emailFinanceiro" value="' + h(c.emailFinanceiro) + '"' + dis + '></label><label class="f">Em cópia (opcional)<input id="cfg-cc" data-c="ccFinanceiro" value="' + h(c.ccFinanceiro) + '" placeholder="Separe vários com ;"' + dis + '></label></div>' +
+    '<p class="small" style="margin:14px 0 6px;font-weight:600">Quando segue o email para faturar</p><div class="radios">' +
+    [['pagamento', 'Depois de preparada e paga'], ['preparada', 'Logo que fica preparada'], ['manual', 'Só com o botão']].map(([v, l]) => '<label><input type="radio" name="envio" value="' + v + '" data-c="envioFinanceiro"' + (c.envioFinanceiro === v ? ' checked' : '') + dis + '> ' + l + '</label>').join('') + '</div>' +
+    '<p class="small muted" style="margin-top:8px">Com “Logo que fica preparada”, se o pagamento chegar depois, a app envia também um aviso de pagamento recebido. Quem envia fica em cópia.</p></section>';
+  html += '<section class="panel"><h2>Encomendas e pagamento</h2><div class="grid2"><label class="f">Prefixo das referências<input id="cfg-pref" data-c="prefixo" value="' + h(c.prefixo) + '"' + dis + '><span class="small muted" style="font-weight:400">Ex.: ' + h((c.prefixo || 'MPR') + '-' + todayISO().slice(2).replace(/-/g, '') + '-01') + '</span></label><label class="f">Local de levantamento<input id="cfg-arm" data-c="armazem" value="' + h(c.armazem) + '" placeholder="Armazém e morada"' + dis + '></label></div><label class="check" style="margin-top:12px"><input type="checkbox" data-c="loteObrigatorio"' + (c.loteObrigatorio !== false ? ' checked' : '') + dis + '> O lote é obrigatório na preparação</label>' +
+    '<label class="f" style="margin-top:12px">Meios de pagamento (um por linha)<textarea id="cfg-meios" data-c="meiosPagamento"' + dis + '>' + h((c.meiosPagamento || []).join('\n')) + '</textarea></label></section>';
+  html += '<section class="panel"><h2>Funções</h2><p class="small muted">Emails de quem pode fazer cada coisa, separados por ; ou por linha. Uma função sem emails fica aberta a todos os que têm acesso à app. Os editores da app podem tudo.</p>' +
+    (funcoesPorConfigurar() ? '<div class="banner info">As funções ainda não estão configuradas: todos os que têm acesso podem fazer tudo.</div>' : '') +
+    '<div class="grid2">' + Object.entries(ROLES).map(([k, l]) => '<label class="f">' + h(l) + '<textarea id="cfg-r-' + k + '" data-c="funcoes.' + k + '"' + dis + '>' + h((c.funcoes[k] || []).join('\n')) + '</textarea></label>').join('') + '</div></section>';
+  if (adm) html += '<div class="sticky-actions"><div class="actions end"><button class="b" data-a="cfgreset">Descartar</button><button class="b pri" data-a="cfgsave">Guardar definições</button></div></div>';
+  return html;
+}
+
+/* ---------------------------------------------------------------- impressão */
+function imprimir(o) {
+  const c = o.cliente || {}; const e = o.entrega || {};
+  $('#print').innerHTML = '<h2>Folha de preparação ' + h(o.ref) + '</h2><p><b>Cliente:</b> ' + h(c.nome || '') + (c.nif ? ' · NIF ' + h(c.nif) : '') + '<br><b>' + (e.modo === 'entrega' ? 'Entrega' : 'Levantamento') + ':</b> ' + h(fmtDate(e.data)) + (e.modo === 'entrega' ? ' · ' + h(e.morada) + (e.horario ? ' · ' + h(e.horario) : '') : '') + (o.obs ? '<br><b>Observações:</b> ' + h(o.obs) : '') + '</p>' +
+    '<table><thead><tr><th>Código</th><th>Produto</th><th>Quantidade</th><th>Unidade</th><th>Preparado</th><th>Lote</th></tr></thead><tbody>' + o.linhas.map((l) => '<tr><td>' + h(l.codigo) + '</td><td>' + h(descE(l)) + '</td><td style="text-align:right">' + h(nf(l.qtd)) + '</td><td>' + h(l.unidade || 'kg') + '</td><td style="width:90px"></td><td style="width:110px"></td></tr>').join('') + '</tbody></table>' +
+    '<p style="margin-top:30px">Preparado por: ______________________ Data: ____/____/______</p>';
+  window.print();
+}
+
+/* ============================================================== eventos */
+document.addEventListener('click', async (ev) => {
+  const b = ev.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const a = b.dataset.a;
+  if (a !== 'clipick' && a !== 'addlinha' && S.ui.busy) return;
+  try { await acao(a, b); } catch (e) { S.ui.busy = false; toast((e && e.message) || String(e), 6000); render(); }
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Enter' && ev.target.matches('tr.click')) ev.target.click();
+  if (ev.key === 'Enter' && ev.target.id === 'prod-q') { ev.preventDefault(); const f = $('#prod-res [data-a="addlinha"]'); if (f) f.click(); }
+  if (ev.key === 'Enter' && ev.target.id === 'cli-q') { ev.preventDefault(); const f = $('#cli-res [data-a="clipick"]'); if (f) f.click(); }
+  if (ev.key === 'Escape' && (ev.target.id === 'prod-q' || ev.target.id === 'cli-q')) { S.ui.prodQ = ''; S.ui.cliQ = ''; render(); }
+});
+function confirmarSaida() { return !(S.ui.editing && S.ui.dirty) || confirm('Há alterações por gravar nesta encomenda. Sair mesmo assim?'); }
+async function acao(a, b) {
+  const curOrder = () => S.ui.openId ? getOrder(S.ui.openId) : null;
+  switch (a) {
+    case 'tab': {
+      const v = b.dataset.v;
+      if ((S.ui.openId || S.ui.tab === 'nova') && v !== S.ui.tab && !confirmarSaida()) return;
+      if (S.ui.openId || v !== 'nova' || S.ui.tab !== 'nova') { S.ui.openId = null; S.ui.edit = null; S.ui.editing = false; S.ui.dirty = false; }
+      S.ui.tab = v; S.ui.prodQ = ''; S.ui.cliQ = ''; S.ui.cfgForm = null; window.scrollTo(0, 0); return render();
+    }
+    case 'filtro': S.ui.filtro = b.dataset.v; return render();
+    case 'abrir': S.ui.openId = b.dataset.id; S.ui.edit = null; S.ui.editing = false; S.ui.dirty = false; S.ui.prepForm = null; S.ui.payForm = null; window.scrollTo(0, 0); return render();
+    case 'voltar': if (!confirmarSaida()) return; S.ui.openId = null; S.ui.edit = null; S.ui.editing = false; S.ui.dirty = false; S.ui.tab = 'lista'; return render();
+    case 'editar': { const o = curOrder(); if (!o) return; S.ui.edit = clone(o); S.ui.editing = true; S.ui.dirty = false; return render(); }
+    case 'descartar': S.ui.edit = null; S.ui.editing = false; S.ui.dirty = false; return render();
+    case 'clipick': {
+      const c = S.clientes.find((x) => x.id === b.dataset.id); if (!c) return;
+      const o = S.ui.edit; o.cliente = { id: c.id, numero: c.numero || '', nome: c.nome, nif: c.nif || '', morada: c.morada || '', cp: c.cp || '', localidade: c.localidade || '', telefone: c.telefone || '', email: c.email || '', notas: c.notas || '' };
+      if (o.entrega.modo === 'entrega' && !o.entrega.morada) o.entrega.morada = [c.morada, [c.cp, c.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+      S.ui.cliQ = ''; S.ui.dirty = true; render(); const pq = $('#prod-q'); if (pq) pq.focus(); return;
+    }
+    case 'clifora': S.ui.edit.cliente = { foraLista: true, nome: S.ui.cliQ && !/^\d+$/.test(S.ui.cliQ.trim()) ? S.ui.cliQ.trim() : '', nif: /^\d{9}$/.test(S.ui.cliQ.trim()) ? S.ui.cliQ.trim() : '', _guardar: true }; S.ui.cliQ = ''; S.ui.dirty = true; render(); { const n = $('#cf-nome'); if (n) n.focus(); } return;
+    case 'climudar': S.ui.edit.cliente = null; S.ui.dirty = true; render(); { const n = $('#cli-q'); if (n) n.focus(); } return;
+    case 'addlinha': {
+      const p = S.produtos.find((x) => x.codigo === b.dataset.cod); if (!p) return; const o = S.ui.edit;
+      o.linhas.push({ codigo: p.codigo, descricao: p.descricao, unidade: p.unidade || 'kg', emb: '', qtd: '', preco: p.preco, precoLista: p.preco, iva: p.iva });
+      S.ui.prodQ = ''; S.ui.dirty = true; render(); const q = document.getElementById('q-' + (o.linhas.length - 1)); if (q) { q.focus(); q.select(); } return;
+    }
+    case 'dellinha': S.ui.edit.linhas.splice(Number(b.dataset.i), 1); S.ui.dirty = true; return render();
+    case 'rascunho': return guardarEncomenda(false);
+    case 'confirmar': return guardarEncomenda(true);
+    case 'gravar': return guardarEncomenda(true);
+    case 'apagar': {
+      const o = S.ui.edit && S.ui.editing ? S.ui.edit : curOrder(); if (!o) return;
+      if (!confirm('Apagar a encomenda ' + (o.ref || '') + '? Não se pode desfazer.')) return;
+      await store.deleteOrder(o.id); toast('Encomenda ' + (o.ref || '') + ' apagada.');
+      S.ui.openId = null; S.ui.edit = null; S.ui.editing = false; S.ui.dirty = false; S.ui.tab = 'lista'; return render();
+    }
+    case 'cancelar': {
+      const o = clone(curOrder()); if (!o) return;
+      const motivo = prompt('Cancelar a encomenda ' + o.ref + '. Motivo (opcional):', ''); if (motivo === null) return;
+      o.estado = 'cancelada'; o.cancelada = { em: nowISO(), por: S.me.id || '', motivo: motivo.trim() }; addHist(o, 'Encomenda cancelada', motivo.trim());
+      await persistOrder(o); toast('Encomenda ' + o.ref + ' cancelada.' + (o.financeiro ? ' Avise o Financeiro: já tinha recebido o pedido de fatura.' : ''), 6000); return render();
+    }
+    case 'preparada': {
+      const o = clone(curOrder()); const pf = S.ui.prepForm; if (!o || !pf) return;
+      for (let i = 0; i < o.linhas.length; i++) { const q = num(pf.linhas[i].qtdPrep); if (!isFinite(q) || q < 0) return toast('Quantidade preparada inválida em ' + o.linhas[i].codigo + '.'); if (loteObrig() && q > 0 && !String(pf.linhas[i].lote || '').trim()) return toast('Falta o lote de ' + o.linhas[i].codigo + '.'); }
+      const difs = o.linhas.filter((l, i) => num(pf.linhas[i].qtdPrep) !== Number(l.qtd));
+      if (difs.length && !confirm('A quantidade preparada é diferente da encomendada em: ' + difs.map((l) => l.codigo).join(', ') + '.\n\nFatura-se a quantidade preparada. Continuar?')) return;
+      o.linhas.forEach((l, i) => { l.qtdPrep = num(pf.linhas[i].qtdPrep); l.lote = String(pf.linhas[i].lote || '').trim(); const p = S.produtos.find((x) => x.codigo === l.codigo); if (p) { if (p.preco != null) { l.preco = p.preco; l.precoLista = p.preco; } if (p.iva != null) l.iva = p.iva; } });
+      o.prep = { em: nowISO(), por: S.me.id || '', nota: String(pf.nota || '').trim() };
+      addHist(o, 'Marcada como preparada', difs.length ? 'Diferenças: ' + difs.map((l) => l.codigo + ' ' + nf(l.qtd) + ' → ' + nf(l.qtdPrep)).join(' · ') : 'Tudo como encomendado');
+      S.ui.busy = true; render();
+      try { await persistOrder(o); S.ui.prepForm = null; toast('Encomenda ' + o.ref + ' preparada.'); await talvezEnviarFinanceiro(o, 'prep'); } finally { S.ui.busy = false; render(); }
+      return;
+    }
+    case 'desfazerprep': {
+      const o = clone(curOrder()); if (!o || !confirm('Desfazer a preparação de ' + o.ref + '?')) return;
+      delete o.prep; o.linhas.forEach((l) => { delete l.qtdPrep; delete l.lote; }); addHist(o, 'Preparação desfeita');
+      await persistOrder(o); return render();
+    }
+    case 'pagar': {
+      const o = clone(curOrder()); const pf = S.ui.payForm; if (!o || !pf) return;
+      if (!pf.meio) return toast('Escolha o meio de pagamento.');
+      precosDaLista(o); { const fp = faltaPreco(o); if (fp.length) return toast('Falta o preço ou a taxa de IVA de ' + fp.join(', ') + '. Corrija no separador Produtos.', 7000); }
+      const t = totais(o);
+      const v = pf.valor == null ? t.total : num(pf.valor); if (!isFinite(v) || v <= 0) return toast('Indique o valor recebido.');
+      if (r2(v) !== t.total && !confirm('O valor recebido (' + eur(v) + ') é diferente do total da encomenda (' + eur(t.total) + ').\n\nRegistar mesmo assim?')) return;
+      o.pagamento = { em: nowISO(), por: S.me.id || '', meio: pf.meio, valor: r2(v), ref: String(pf.ref || '').trim() };
+      addHist(o, 'Pagamento registado', pf.meio + ' · ' + eur(v) + (pf.ref ? ' · ref. ' + pf.ref : ''));
+      S.ui.busy = true; render();
+      try { await persistOrder(o); S.ui.payForm = null; toast('Pagamento registado.'); await talvezEnviarFinanceiro(o, 'pagamento'); } finally { S.ui.busy = false; render(); }
+      return;
+    }
+    case 'anularpag': {
+      const o = clone(curOrder()); if (!o || !confirm('Anular o pagamento registado em ' + o.ref + '?')) return;
+      addHist(o, 'Pagamento anulado', o.pagamento.meio + ' · ' + eur(o.pagamento.valor)); delete o.pagamento;
+      await persistOrder(o); toast(o.financeiro ? 'Pagamento anulado. Avise o Financeiro.' : 'Pagamento anulado.'); return render();
+    }
+    case 'financeiro': {
+      const o = clone(curOrder()); if (!o) return;
+      const to = emails(S.cfg.emailFinanceiro).join(', ');
+      if (!confirm((o.financeiro ? 'Reenviar' : 'Enviar') + ' ao Financeiro (' + to + ') o pedido de fatura de ' + o.ref + '?' + (!o.pagamento ? '\n\nAtenção: o pagamento ainda não está registado.' : ''))) return;
+      S.ui.busy = true; render();
+      try { const r = await enviarFinanceiro(o, {}); if (r) toast('Enviado ao Financeiro.'); } finally { S.ui.busy = false; render(); }
+      return;
+    }
+    case 'copiaremail': {
+      const o = curOrder(); if (!o) return; const em = emailFinanceiro(o);
+      const txt = 'Para: ' + emails(S.cfg.emailFinanceiro).join('; ') + '\nAssunto: ' + em.subject + '\n\n' + em.text;
+      try { await navigator.clipboard.writeText(txt); toast('Email copiado. Cole-o no Outlook.'); } catch (e) { prompt('Copie o texto:', txt); }
+      return;
+    }
+    case 'marcarfin': {
+      const o = clone(curOrder()); if (!o || !confirm('Confirma que já enviou o pedido de fatura ao Financeiro?')) return;
+      o.financeiro = { em: nowISO(), por: S.me.id || '', para: emails(S.cfg.emailFinanceiro), total: totais(o).total, comPagamento: !!o.pagamento, manual: true };
+      addHist(o, 'Marcada como enviada ao Financeiro (à mão)'); await persistOrder(o); return render();
+    }
+    case 'fatura': {
+      const o = clone(curOrder()); const n = String(($('#ft-num') || {}).value || '').trim(); if (!o) return;
+      if (!n) return toast('Escreva o n.º da fatura.');
+      if (S.orders.some((x) => x.id !== o.id && x.fatura && norm(x.fatura.numero) === norm(n)) && !confirm('A fatura ' + n + ' já está registada noutra encomenda. Registar mesmo assim?')) return;
+      o.fatura = { numero: n, em: nowISO(), por: S.me.id || '' }; addHist(o, 'Fatura registada', n);
+      await persistOrder(o); toast('Encomenda ' + o.ref + ' concluída.'); return render();
+    }
+    case 'anularft': { const o = clone(curOrder()); if (!o || !confirm('Retirar o n.º de fatura ' + o.fatura.numero + ' para o corrigir?')) return; addHist(o, 'N.º de fatura retirado', o.fatura.numero); delete o.fatura; await persistOrder(o); return render(); }
+    case 'imprimir': { const o = curOrder(); if (o) imprimir(o); return; }
+    case 'exportar': return exportarEncomendas();
+    case 'modelo': return descarregarModelo(b.dataset.v);
+    case 'impcancel': S.ui.imp = null; return render();
+    case 'impaplicar': return aplicarImport();
+    // produtos
+    case 'prodnovo': S.ui.prodEdit = { _novo: true, codigo: '', descricao: '', unidade: '', preco: null, iva: null, ativo: true }; render(); { const n = $('#pe-codigo'); if (n) n.focus(); } return;
+    case 'prodedit': { const p = S.produtos.find((x) => x.codigo === b.dataset.cod); if (p) { S.ui.prodEdit = clone(p); render(); window.scrollTo(0, 0); } return; }
+    case 'prodcancel': S.ui.prodEdit = null; return render();
+    case 'prodsave': {
+      const p = S.ui.prodEdit; p.codigo = String(p.codigo || '').trim(); p.descricao = String(p.descricao || '').trim();
+      if (!p.codigo || !p.descricao) return toast('Preencha o código e a descrição.');
+      const preco = num(p.preco), iva = num(p.iva);
+      if (!isFinite(preco) || preco < 0) return toast('Indique o preço sem IVA.');
+      if (!isFinite(iva) || iva < 0 || iva > 30) return toast('Indique a taxa de IVA em % (ex.: 6, 13 ou 23).');
+      if (p._novo && S.produtos.some((x) => x.codigo === p.codigo)) return toast('Já existe um produto com o código ' + p.codigo + '.');
+      const novo = { codigo: p.codigo, descricao: p.descricao, unidade: String(p.unidade || '').trim(), preco: r2(preco), iva, ativo: p.ativo !== false };
+      const l = S.produtos.filter((x) => x.codigo !== p.codigo).concat([novo]);
+      await store.saveProdutos(l); S.ui.prodEdit = null; toast('Produto ' + novo.codigo + ' guardado.'); return render();
+    }
+    // clientes
+    case 'clinovo': S.ui.cliEdit = { _novo: true, id: uid('c_'), ativo: true }; render(); { const n = $('#ce-nome'); if (n) n.focus(); } return;
+    case 'cliedit': { const c = S.clientes.find((x) => x.id === b.dataset.id); if (c) { S.ui.cliEdit = clone(c); render(); window.scrollTo(0, 0); } return; }
+    case 'clicancel': S.ui.cliEdit = null; return render();
+    case 'clisave': {
+      const c = clone(S.ui.cliEdit); for (const [k] of CLI_FIELDS) c[k] = String(c[k] || '').trim();
+      if (!c.nome) return toast('Preencha o nome.');
+      c.nif = c.nif.replace(/\s/g, '').replace(/^PT/i, '');
+      if (c._novo) { const dup = cliMatch(c); if (dup && !confirm('Já existe um cliente parecido: ' + dup.nome + (dup.nif ? ' (NIF ' + dup.nif + ')' : '') + '. Criar mesmo assim?')) return; c.criadoEm = nowISO(); }
+      delete c._novo; c.atualizadoEm = nowISO();
+      await store.saveCliente(c); S.ui.cliEdit = null; toast('Cliente guardado.'); return render();
+    }
+    // definições
+    case 'cfgreset': S.ui.cfgForm = null; return render();
+    case 'cfgsave': {
+      const c = clone(S.ui.cfgForm);
+      if (!emails(c.emailFinanceiro).length) return toast('Indique um email válido para o Financeiro.');
+      c.prefixo = String(c.prefixo || 'MPR').trim().toUpperCase().replace(/[^A-Z0-9]/g, '') || 'MPR';
+      if (typeof c.meiosPagamento === 'string') c.meiosPagamento = c.meiosPagamento.split('\n');
+      c.meiosPagamento = (c.meiosPagamento || []).map((x) => String(x).trim()).filter(Boolean);
+      for (const k of Object.keys(ROLES)) c.funcoes[k] = typeof c.funcoes[k] === 'string' ? emails(c.funcoes[k]) : (c.funcoes[k] || []);
+      try { await store.saveConfig(c); S.ui.cfgForm = null; toast('Definições guardadas.'); } catch (e) { toast('Não foi possível guardar: só os editores da app alteram as definições.'); }
+      return render();
+    }
+  }
+}
+async function guardarEncomenda(confirmar) {
+  const o = S.ui.edit; if (!o) return;
+  if (o.cliente && o.cliente.foraLista) { o.cliente.nome = String(o.cliente.nome || '').trim(); o.cliente.nif = String(o.cliente.nif || '').replace(/\s/g, '').replace(/^PT/i, ''); }
+  o.linhas.forEach((l) => { l.qtd = num(l.qtd); l.preco = l.preco === '' || l.preco == null ? null : r2(num(l.preco)); });
+  if (confirmar) {
+    const e = validar(o); if (e.length) { render(); return toast(e.slice(0, 3).join(' '), 7000); }
+    if (o.cliente.nif && !/^\d{9}$/.test(o.cliente.nif) && !confirm('O NIF ' + o.cliente.nif + ' não tem 9 algarismos. Continuar?')) return;
+  } else if (!o.cliente && !o.linhas.length) return toast('Escolha um cliente ou um produto antes de guardar.');
+  S.ui.busy = true;
+  try {
+    // cliente novo para a lista
+    if (o.cliente && o.cliente.foraLista && o.cliente._guardar !== false && o.cliente.nome && confirmar) {
+      const ex = cliMatch(o.cliente);
+      if (!ex) { const c = { id: uid('c_'), ativo: true, criadoEm: nowISO(), atualizadoEm: nowISO() }; for (const k of ['nome', 'nif', 'morada', 'cp', 'localidade', 'telefone', 'email']) c[k] = String(o.cliente[k] || '').trim(); await store.saveCliente(c); o.cliente.id = c.id; o.cliente.foraLista = false; }
+      else { o.cliente = Object.assign({}, o.cliente, { id: ex.id, foraLista: false }); }
+    }
+    if (o.cliente) delete o.cliente._guardar;
+    const era = o.estado;
+    if (confirmar && era === 'rascunho') { o.estado = 'confirmada'; o.confirmadaEm = nowISO(); o.confirmadaPor = S.me.id || ''; addHist(o, 'Encomenda confirmada', o.linhas.length + ' produtos · ' + eur(totais(o).total)); }
+    else if (era === 'confirmada') addHist(o, 'Encomenda alterada', o.linhas.length + ' produtos · ' + eur(totais(o).total));
+    else if (o._novo) addHist(o, 'Rascunho criado');
+    await persistOrder(o);
+    S.ui.dirty = false;
+    if (confirmar) { S.ui.openId = o.id; S.ui.edit = null; S.ui.editing = false; S.ui.tab = 'lista'; toast('Encomenda ' + o.ref + (era === 'rascunho' ? ' confirmada. Segue para preparação.' : ' gravada.')); window.scrollTo(0, 0); }
+    else { S.ui.openId = o.id; S.ui.editing = true; S.ui.tab = 'lista'; toast('Rascunho ' + o.ref + ' guardado.'); }
+  } finally { S.ui.busy = false; render(); }
+}
+
+/* inputs */
+let autoT = null;
+document.addEventListener('input', (ev) => {
+  const el = ev.target; const d = el.dataset;
+  if (d.in === 'listaq') { S.ui.q = el.value; return render(); }
+  if (d.in === 'prods') { S.ui.prodSearch = el.value; return render(); }
+  if (d.in === 'clis') { S.ui.cliSearch = el.value; return render(); }
+  if (d.in === 'prodq') { S.ui.prodQ = el.value; $('#prod-res').innerHTML = prodResults(); return; }
+  if (d.in === 'cliq') { S.ui.cliQ = el.value; $('#cli-res').innerHTML = cliResults(); return; }
+  const o = S.ui.edit;
+  if (d.f && o) {
+    const [grp, k] = d.f.split('.'); const v = el.type === 'checkbox' ? el.checked : el.value;
+    if (grp === 'ent') { o.entrega[k] = v; if (k === 'modo') { if (v === 'entrega' && !o.entrega.morada && o.cliente) o.entrega.morada = [o.cliente.morada, [o.cliente.cp, o.cliente.localidade].filter(Boolean).join(' ')].filter(Boolean).join(', '); render(); } }
+    else if (grp === 'cli' && o.cliente) o.cliente[k] = v;
+    else if (grp === 'obs') o.obs = v;
+    S.ui.dirty = true; scheduleAutosave(); return;
+  }
+  if (d.l != null && o) { const l = o.linhas[Number(d.l)]; if (!l) return; const n = num(el.value); if (d.k === 'emb') { l.emb = el.value; el.style.borderColor = el.value ? '' : 'var(--warn)'; } else l[d.k] = el.value.trim() === '' ? '' : (isFinite(n) ? n : l[d.k]); S.ui.dirty = true; updateTotais(o); scheduleAutosave(); return; }
+  if (d.p != null && S.ui.prepForm) { if (d.p === 'nota') S.ui.prepForm.nota = el.value; else S.ui.prepForm.linhas[Number(d.p)][d.k] = el.value; return; }
+  if (d.y && S.ui.payForm) { S.ui.payForm[d.y] = el.value; return; }
+  if (d.e) { const [grp, k] = d.e.split('.'); const t = grp === 'prod' ? S.ui.prodEdit : S.ui.cliEdit; if (t) t[k] = el.type === 'checkbox' ? el.checked : el.value; return; }
+  if (d.c && S.ui.cfgForm) { const c = S.ui.cfgForm; if (d.c.startsWith('funcoes.')) c.funcoes[d.c.slice(8)] = el.value; else if (d.c === 'meiosPagamento') c.meiosPagamento = el.value.split('\n'); else c[d.c] = el.type === 'checkbox' ? el.checked : el.value; return; }
+});
+document.addEventListener('change', (ev) => {
+  const el = ev.target; const d = el.dataset;
+  if (d.in === 'impprod' || d.in === 'impcli') { const f = el.files && el.files[0]; el.value = ''; if (f) importar(f, d.in === 'impprod' ? 'produtos' : 'clientes'); return; }
+  if (d.in === 'impdes' && S.ui.imp) { S.ui.imp.desativar = el.checked; return; }
+  if (d.l != null && S.ui.edit) { const l = S.ui.edit.linhas[Number(d.l)]; if (l && d.k === 'qtd' && !(Number(l.qtd) > 0)) toast('Quantidade inválida em ' + l.codigo + '.'); }
+});
+function scheduleAutosave() {
+  const o = S.ui.edit; if (!o || o.estado !== 'rascunho' || o._novo || !o.ref) return;
+  clearTimeout(autoT);
+  autoT = setTimeout(async () => { if (S.ui.edit !== o || !S.ui.dirty) return; try { await persistOrder(o); S.ui.dirty = false; } catch (e) {} }, 1500);
+}
+window.addEventListener('beforeunload', (ev) => { if (S.ui.editing && S.ui.dirty) { ev.preventDefault(); ev.returnValue = ''; } });
+
+/* ============================================================== arranque */
+async function boot() {
+  render();
+  const claude = window.claude;
+  const use = (n) => (claude && claude.use ? claude.use(n).catch(() => null) : Promise.resolve(null));
+  const [db, user, dl, mcp] = await Promise.all([use('db'), use('user'), use('downloads'), use('mcp')]);
+  S.caps = { db, user, dl, mcp };
+  if (user) {
+    try { const v = await user.me(); S.me.name = v.name || ''; S.me.email = v.email || null; S.me.id = v.id || null; S.isAdmin = !!v.canEdit || !!v.isOwner; } catch (e) {}
+    try { if (!S.isAdmin && user.canEdit) S.isAdmin = !!(await user.canEdit()); } catch (e) {}
+    try { if (!S.me.id) S.me.id = await user.id(); } catch (e) {}
+    try { if (!S.me.email && user.email) S.me.email = await user.email(); } catch (e) {}
+    try { const w = await user.can('data.write'); S.canWrite = w !== false; } catch (e) {}
+  }
+  S.holder = (S.me.id || 'anon') + ':' + Math.random().toString(36).slice(2, 8);
+  store = db ? DbStore(db) : MemStore();
+  S.mode = db ? 'db' : 'mem';
+  if (!db) { S.me.id = S.me.id || 'local'; S.me.name = S.me.name || 'Pré-visualização'; S.isAdmin = true; }
+  S.holder = (S.me.id || 'anon') + ':' + Math.random().toString(36).slice(2, 8);
+  const timeout = setTimeout(() => { if (!S.loaded.ord) toast('A base de dados está a demorar a responder. Verifique a ligação.', 8000); }, 10000);
+  store.onConfig((c) => { S.cfg = Object.assign(clone(DEFAULT_CFG), c || {}); S.cfg.funcoes = Object.assign(clone(DEFAULT_CFG.funcoes), (c && c.funcoes) || {}); S.loaded.cfg = true; render(); });
+  store.onProdutos((l) => { S.produtos = l || []; S.loaded.prod = true; if (S.ui.edit && S.ui.prodQ) { const r = $('#prod-res'); if (r) r.innerHTML = prodResults(); } else render(); });
+  store.onClientes((l) => { S.clientes = l || []; S.loaded.cli = true; if (!(S.ui.edit && S.ui.cliQ)) render(); });
+  store.onOrders((l) => { S.orders = l || []; S.loaded.ord = true; clearTimeout(timeout); const typing = document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName) && S.ui.editing; if (!typing) render(); else renderHeader(); });
+}
+boot();
+</script>
+</body>
+</html>
